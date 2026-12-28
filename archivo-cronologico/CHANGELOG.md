@@ -1,5 +1,18 @@
 # Registro de cambios
 
+## [0.2.0] – 2026-12-28 – Formato 1 con documento real
+
+### Añadido
+- Lectura por plantilla de zonas: localización del marco del formulario, enderezado exacto,
+  OCR por celda sin líneas de tabla, casillas marcadas, sello del vertedero y ticket de báscula.
+- `pipeline.py`: separación de documentos por página y respaldo por etiquetas.
+- Lectura de QR con zbar; comprobaciones cruzadas (estructura del DI, fechas, sello ↔ destino).
+- Pruebas con documentos reales mediante `referencias/*.esperado.json` (fuera de Git).
+
+### Cambiado
+- Formato 1 reescrito con las etiquetas reales del documento (estado: validado con 1 muestra).
+- Mapeo: K = «A02», Q–T = planta de reciclaje, X = fecha de entrega; L–O pendientes.
+
 ## [0.1.1] – 2026-12-28
 
 ### Cambiado

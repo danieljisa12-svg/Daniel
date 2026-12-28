@@ -13,7 +13,8 @@ def strip_accents(s: str) -> str:
 def norm(s: str) -> str:
     """Mayúsculas, sin tildes y con espacios colapsados (para comparar etiquetas)."""
     s = strip_accents(s).upper()
-    s = re.sub(r"[^\w%/.,:\-º°ª]+", " ", s)
+    s = re.sub(r"[°*ª]", "º", s)  # variantes OCR del ordinal «Nº»
+    s = re.sub(r"[^\w%/.,:\-º]+", " ", s)
     return re.sub(r"\s+", " ", s).strip()
 
 
@@ -55,5 +56,7 @@ def norm_keep(s: str) -> str:
         up = base.upper()
         if len(up) != 1:
             up = base
+        if up in "°*ª":
+            up = "º"
         out.append(up if (up.isalnum() or up in _ALLOWED_EXTRA) else " ")
     return "".join(out)

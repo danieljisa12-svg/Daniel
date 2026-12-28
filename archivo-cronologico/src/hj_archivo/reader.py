@@ -102,12 +102,32 @@ def enhance(gray: np.ndarray) -> np.ndarray:
 
 
 def read_qr(img: np.ndarray) -> list[str]:
-    det = cv2.QRCodeDetector()
+    """Lee los códigos QR de la página. Solo se guarda su contenido: nunca se abre
+    la dirección que contengan.
+
+    Se usa zbar (más fiable en escaneos de 1 bit) y, si no está disponible o no
+    encuentra nada, el detector de OpenCV con la imagen ampliada.
+    """
+    found: list[str] = []
     try:
-        ok, texts, _, _ = det.detectAndDecodeMulti(img)
-    except cv2.error:
-        return []
-    return [t for t in (texts if ok else []) if t]
+        from pyzbar import pyzbar
+
+        found = [r.data.decode("utf-8", "replace") for r in pyzbar.decode(img) if r.type == "QRCODE"]
+    except Exception as e:  # librería zbar ausente
+        log.debug("zbar no disponible: %s", e)
+    if found:
+        return found
+    det = cv2.QRCodeDetector()
+    for scale in (1, 2, 3):
+        im = img if scale == 1 else cv2.resize(img, None, fx=scale, fy=scale, interpolation=cv2.INTER_NEAREST)
+        try:
+            ok, texts, _, _ = det.detectAndDecodeMulti(im)
+        except cv2.error:
+            continue
+        found = [t for t in (texts if ok else []) if t]
+        if found:
+            return found
+    return []
 
 
 def normalize_image(img: np.ndarray, auto_orient: bool = True) -> tuple[np.ndarray, int, float]:
@@ -144,7 +164,7 @@ def read_document(path: str | Path, dpi: int = 300, lang: str = "spa") -> list[P
     ext = path.suffix.lower()
     results: list[PageResult] = []
     if ext == ".pdf":
-        import fitz  # PyMuPDF
+        import pymupdf as fitz
 
         with fitz.open(path) as pdf:
             for i, pg in enumerate(pdf, start=1):

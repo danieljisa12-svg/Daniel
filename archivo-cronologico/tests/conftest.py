@@ -6,21 +6,25 @@ from pathlib import Path
 
 import pytest
 
-HJ_TEXT = """HERMANOS JIMÉNEZ 2004 S.L.
-DOCUMENTO IDENTIFICATIVO Y CARTA DE PORTE
-Nº DI: HJ-2026-000123        Fecha de traslado: 14/11/2026
-OPERADOR
-Razón social: Hermanos Jiménez 2004 S.L.   NIF: B12345674   NIMA: 2800012345
-ORIGEN / CLIENTE
-Razón social: Construcciones Pérez S.A.   NIF: A12345674
-Dirección de la obra: C/ Mayor 12, Móstoles
-RESIDUO
-Código LER: 17 01 07
-Descripción del residuo: Mezclas de hormigón y ladrillos
-Kilos estimados: 8.500 kg
-Kilos reales: 11.440 kg
-Tratamiento: R5
-Fecha de entrega: 14/11/2026
+HJ_TEXT = """Documento Identificativo
+y Carta de Porte
+Nº RnP: GRU-0000
+Fecha traslado: 14/11/2026 08:15
+Nº 280001234520260000123
+CARGADOR CONTRACTUAL / OPERADOR DEL TRASLADO
+Nombre o razón social: Hermanos Jiménez 2004 S.L.   C.I.F.: B12345674   Nº Registro: GRU-0000
+Dirección del centro: C/ Ejemplo 1, Málaga   TLF/FAX: 900000000   NIMA: 2800012345
+DATOS ORIGEN TRASLADO (centro productor o poseedor de residuos o instalación de origen)
+Nombre o razón social: Construcciones Pérez S.A.   C.I.F.: A12345674   Nº Registro: -
+Dirección del centro: C/ Mayor 12, Móstoles   NIMA: -
+DATOS DESTINO DE TRASLADOR (instalación de destino)
+CARACTERÍSTICAS DEL RESIDUO QUE SE TRASLADA
+PRODUCTO / CÓDIGO LER: 170107 MIXTO HORMIGON LER 170107
+KG ESTIMADOS: 8.500 kg
+TRATAMIENTO: R5
+KG REALES: 11.440
+TRANSPORTISTA EFECTIVO:
+Fecha inicio de traslado: 14/11/2026 08:15   Fecha entrega: 14/11/2026
 """
 
 RECY_TEXT = """RECYTRACK

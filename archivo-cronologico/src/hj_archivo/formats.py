@@ -25,6 +25,8 @@ class FieldDef:
     section: str | None = None
     pattern: str | None = None
     options: list[str] = field(default_factory=list)
+    unit: str | None = None          # unidad por defecto de un peso (columna «KG …»)
+    block: str | None = None         # campo leído dentro del bloque de una casilla marcada
 
 
 @dataclass
@@ -40,6 +42,7 @@ class FormatDef:
     fields: dict[str, FieldDef]
     rules: dict[str, Any]
     examples: list[dict[str, Any]]
+    template: dict[str, Any] | None = None
     path: Path | None = None
 
 
@@ -61,13 +64,24 @@ def parse_format(data: dict[str, Any], path: Path | None = None) -> FormatDef:
         sec = spec.get("seccion")
         if sec is not None and sec not in section_ids:
             raise FormatError(f"{path}: campo '{key}' referencia la sección inexistente {sec!r}")
-        fields[key] = FieldDef(key, t, list(spec.get("etiquetas", [])), sec, spec.get("patron"), list(spec.get("opciones", [])))
+        unit = spec.get("unidad")
+        if unit not in (None, "kg", "t"):
+            raise FormatError(f"{path}: campo '{key}' con unidad no válida {unit!r}")
+        fields[key] = FieldDef(key, t, list(spec.get("etiquetas", [])), sec, spec.get("patron"),
+                               list(spec.get("opciones", [])), unit, spec.get("bloque"))
     rules = data.get("reglas", {})
     qty = rules.get("cantidad_recibida", {})
     if qty.get("usar") and qty["usar"] not in fields:
         raise FormatError(f"{path}: la regla cantidad_recibida usa un campo inexistente")
     if qty.get("usar") in qty.get("nunca", []):
         raise FormatError(f"{path}: la regla cantidad_recibida usa un campo prohibido")
+    tpl = data.get("plantilla")
+    if tpl:
+        if len(tpl.get("marco_referencia", [])) != 4:
+            raise FormatError(f"{path}: plantilla sin marco_referencia [izq, arriba, der, abajo]")
+        for z in list(tpl.get("zonas", {})) + list(tpl.get("casillas", {})):
+            if z not in fields:
+                raise FormatError(f"{path}: la zona '{z}' no corresponde a ningún campo")
     acc = rules.get("aceptacion") or {}
     if acc.get("regla_aprobada") and acc.get("evidencia") not in fields:
         raise FormatError(f"{path}: la regla de aceptación usa una evidencia inexistente")
@@ -76,7 +90,7 @@ def parse_format(data: dict[str, Any], path: Path | None = None) -> FormatDef:
         required=list(det.get("obligatorias", [])), indicative=list(det.get("indicativas", [])),
         excluding=list(det.get("excluyentes", [])), threshold=float(det.get("umbral", 0.6)),
         sections=list(data.get("secciones", [])), fields=fields, rules=rules,
-        examples=list(data.get("ejemplos_referencia", [])), path=path,
+        examples=list(data.get("ejemplos_referencia", [])), template=tpl, path=path,
     )
 
 

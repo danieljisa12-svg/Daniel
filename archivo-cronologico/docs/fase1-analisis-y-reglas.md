@@ -2,7 +2,11 @@
 
 ## 1. Estado de los archivos de referencia
 
-**PRUEBA.ods y las fotografías de los documentos no se han recibido.** No están en el
+**Recibido (2026-12-28): un documento real del formato 1** (`DI_PRUEBA.pdf`, escaneado con la
+Ricoh IM 370: 1 página A4, imagen en blanco y negro de 1 bit a 200 ppp, sin capa de texto).
+Ver §7. **PRUEBA.ods y un documento RECYTRACK siguen pendientes.**
+
+Situación inicial: **PRUEBA.ods y las fotografías de los documentos no se habían recibido.** No están en el
 repositorio ni en ninguna carpeta del equipo conectada a la sesión. Por eso este
 documento separa con claridad:
 
@@ -101,3 +105,44 @@ según la sección en la que aparecen.
    detectado y campos extraídos con su estado.
 4. Con ese informe se ajustan las etiquetas de los YAML, se confirman H1–H4 y los
    formatos pasan a estado `validado`.
+
+## 7. Formato 1 validado con un documento real (DI_PRUEBA.pdf)
+
+### Hallazgos
+
+- El escáner produce PDF de imagen (CCITT, 1 bit, 200 ppp): siempre hace falta OCR.
+- La página llega inclinada ≈0,5°. El OCR de página completa pierde secciones enteras
+  (origen, tabla de residuos) y confunde fechas («30-14-2026»): **no sirve para este
+  formulario**.
+- El formulario tiene maquetación fija. Se lee **por zonas**: se localizan los bordes
+  verticales de las tablas, se endereza con su pendiente exacta y cada campo se recorta
+  de su celda. Antes del OCR se borran las líneas de tabla y se amplía la imagen 3×.
+- **Nº de DI**: 21 cifras = NIMA del operador (10) + año (4) + secuencia (7). La aplicación
+  comprueba esa estructura contra el NIMA del operador y el año de la fecha de traslado.
+- **QR**: contiene un enlace con un identificador único del DI en la plataforma emisora.
+  Se guarda como huella para detectar duplicados; **la aplicación nunca abre el enlace**.
+- **Destino**: cuatro columnas con casilla. La marcada se detecta midiendo la tinta dentro
+  del cuadrado impreso (puntuaciones 0 / 0 / 0,33 / 0 en el ejemplo).
+- **Sello y ticket**: bajo el formulario. El sello del vertedero se lee por OCR y se compara
+  con la instalación marcada (nombre y dominio del correo). El ticket es el número que
+  aparece solo en su línea, separado del texto del sello.
+- **KG REALES** se escribe sin unidad, con el formato «3.320,00»: la unidad (kg) la da la
+  columna. «2500.00 kg» (estimados) usa punto decimal: con cuatro o más cifras antes del
+  punto no puede ser separador de miles.
+- Una celda con «-» significa «sin dato»: se deja vacía, no se inventa.
+
+### Resultado sobre el documento real
+
+Todos los campos que usa el archivo cronológico se leen correctamente: DI, fechas,
+productor, CIF validados por dígito de control, LER, descripción, tratamiento, peso real,
+destino marcado (con su CIF, NIMA e inscripción), ticket, sello (aceptación «SI») y QR.
+El nombre de la instalación se lee «Ecológicas» en lugar de «Ecológicos»: se corregirá
+con el maestro de instalaciones (fase 3). Los valores verificados están en
+`referencias/DI_PRUEBA.esperado.json` (fuera de Git) y se comprueban en
+`tests/test_documentos_reales.py`.
+
+### Limitación
+
+La plantilla está calibrada con **un único documento**. Hace falta probarla con más
+escaneos (otros clientes y destinos, hojas más torcidas, escaneos en gris o a 300 ppp)
+antes de darla por estable.

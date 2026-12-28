@@ -29,9 +29,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from hj_archivo.catalogs import load_catalogs  # noqa: E402
-from hj_archivo.extraction import extract_fields  # noqa: E402
-from hj_archivo.formats import detect_format, load_formats  # noqa: E402
-from hj_archivo.reader import IMAGE_EXT, read_document, sha256_file  # noqa: E402
+from hj_archivo.formats import load_formats  # noqa: E402
+from hj_archivo.pipeline import process_file  # noqa: E402
+from hj_archivo.reader import IMAGE_EXT, sha256_file  # noqa: E402
 from hj_archivo.spreadsheet.inspect import analyze  # noqa: E402
 
 SHEET_EXT = {".ods", ".xlsx", ".xlsm"}
@@ -43,29 +43,23 @@ def _json_default(o):
     if isinstance(o, (date, datetime)):
         return o.isoformat()
     if isinstance(o, Decimal):
-        return str(o)
+        return format(o, "f")
     if hasattr(o, "value"):
         return o.value
     return str(o)
 
 
 def analyze_document(path: Path, formats, catalogs) -> dict:
-    pages = read_document(path)
-    lines = [ln for p in pages for ln in p.lines]
-    text = "\n".join(ln.text for ln in lines)
-    det = detect_format(text, formats)
-    out = {
-        "paginas": [{"pagina": p.page, "metodo": p.method, "rotacion": p.rotation, "inclinacion": round(p.skew_deg, 2),
-                     "lineas": len(p.lines), "qr": p.qr} for p in pages],
-        "texto": text,
-        "puntuaciones_formato": det.scores,
-        "formato": det.format.id if det.format else None,
-    }
-    if det.format:
-        doc = extract_fields(lines, det.format, catalogs)
-        out["campos"] = {k: {"valor": fv.value, "estado": fv.status.value, "confianza": round(fv.confidence, 2),
-                             "origen": fv.source.value if fv.source else None, "texto_original": fv.raw_text,
-                             "notas": fv.notes} for k, fv in doc.fields.items()}
+    docs = process_file(path, formats, catalogs)
+    out = {"documentos": []}
+    for d in docs:
+        out["documentos"].append({
+            "formato": d.format_id, "puntuacion_formato": round(d.format_score, 2), "paginas": d.pages,
+            "avisos": d.warnings,
+            "campos": {k: {"valor": fv.value, "estado": fv.status.value, "confianza": round(fv.confidence, 2),
+                           "origen": fv.source.value if fv.source else None, "texto_original": fv.raw_text,
+                           "notas": fv.notes} for k, fv in d.fields.items()},
+        })
     return out
 
 

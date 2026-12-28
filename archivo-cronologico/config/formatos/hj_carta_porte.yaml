@@ -1,65 +1,121 @@
 # FORMATO 1 – Documento Identificativo y Carta de Porte de Hermanos Jiménez
-# ESTADO: borrador. Etiquetas redactadas a partir de la especificación del proyecto;
-# NO validadas todavía contra la fotografía real. Al recibir el documento se ajustarán
-# las etiquetas exactas con tools/analizar_referencias.py y se cambiará a 'validado'.
+# ESTADO: validado con 1 documento real (DI_PRUEBA.pdf, escaneo Ricoh IM 370, 2026-12).
+# Se lee por zonas (plantilla al final). Si no se localiza el marco del formulario se
+# usa la lectura por etiquetas como respaldo y el documento va a revisión.
 id: hj_carta_porte
 nombre: "Documento Identificativo y Carta de Porte – Hermanos Jiménez"
-estado: borrador
-version: 1
+estado: validado
+version: 2
 
 deteccion:
-  # Todas las 'obligatorias' deben aparecer (coincidencia aproximada tolerante a OCR).
   obligatorias: ["CARTA DE PORTE"]
-  indicativas: ["DOCUMENTO IDENTIFICATIVO", "HERMANOS JIMENEZ", "KILOS ESTIMADOS", "KILOS REALES", "INSTALACION DE DESTINO"]
+  indicativas: ["DOCUMENTO IDENTIFICATIVO", "CARGADOR CONTRACTUAL", "DATOS ORIGEN TRASLADO", "DATOS DESTINO", "KG REALES", "TRANSPORTISTA EFECTIVO"]
   excluyentes: ["RECYTRACK"]
   umbral: 0.6
 
 secciones:
-  - {id: cabecera, inicio: ["DOCUMENTO IDENTIFICATIVO", "CARTA DE PORTE"]}
-  - {id: operador, inicio: ["OPERADOR"]}
-  - {id: origen, inicio: ["ORIGEN", "CLIENTE"]}
-  - {id: obra, inicio: ["OBRA", "DIRECCION DE LA OBRA"]}
-  - {id: residuo, inicio: ["RESIDUO", "CODIGO LER"]}
-  - {id: destino, inicio: ["INSTALACION DE DESTINO", "DESTINO"]}
-  - {id: sello, inicio: ["SELLO", "RECEPCION"], posicion: final}
+  - {id: cabecera, inicio: ["DOCUMENTO IDENTIFICATIVO"]}
+  - {id: operador, inicio: ["CARGADOR CONTRACTUAL"]}
+  - {id: origen, inicio: ["DATOS ORIGEN TRASLADO"]}
+  - {id: destino, inicio: ["DATOS DESTINO"]}
+  - {id: residuo, inicio: ["CARACTERISTICAS DEL RESIDUO"]}
+  - {id: transportista, inicio: ["VALE POR", "TRANSPORTISTA EFECTIVO"]}
+  - {id: pie, inicio: ["FECHA INICIO DE TRASLADO"]}
 
 campos:
-  di:            {tipo: di, etiquetas: ["N DI", "Nº DI", "NUMERO DI", "N DOCUMENTO", "DI N"]}
-  fecha_traslado: {tipo: fecha, etiquetas: ["FECHA DE TRASLADO", "FECHA TRASLADO", "FECHA"]}
-  operador_nombre: {tipo: texto, seccion: operador, etiquetas: ["RAZON SOCIAL", "NOMBRE", "OPERADOR"]}
-  operador_nif:  {tipo: nif, seccion: operador, etiquetas: ["NIF", "CIF"]}
-  operador_nima: {tipo: nima, seccion: operador, etiquetas: ["NIMA"]}
-  cliente_nombre: {tipo: texto, seccion: origen, etiquetas: ["RAZON SOCIAL", "NOMBRE", "CLIENTE"]}
-  cliente_nif:   {tipo: nif, seccion: origen, etiquetas: ["NIF", "CIF"]}
-  cliente_nima:  {tipo: nima, seccion: origen, etiquetas: ["NIMA"]}
-  obra_direccion: {tipo: texto, seccion: obra, etiquetas: ["DIRECCION DE LA OBRA", "DIRECCION", "OBRA"]}
-  codigo_ler:    {tipo: ler, etiquetas: ["CODIGO LER", "LER"]}
-  descripcion_residuo: {tipo: texto, etiquetas: ["DESCRIPCION DEL RESIDUO", "DESCRIPCION"]}
-  kilos_estimados: {tipo: peso, etiquetas: ["KILOS ESTIMADOS", "KG ESTIMADOS", "PESO ESTIMADO"]}
-  kilos_reales:  {tipo: peso, etiquetas: ["KILOS REALES", "KG REALES", "PESO REAL"]}
-  tratamiento:   {tipo: operacion, etiquetas: ["TRATAMIENTO", "OPERACION DE TRATAMIENTO"]}
-  fecha_entrega: {tipo: fecha, etiquetas: ["FECHA DE ENTREGA", "FECHA ENTREGA"]}
-  # Ticket: número de la báscula del vertedero, abajo junto al sello; suele no llevar
-  # etiqueta, así que en la fase 2 se leerá de la región del sello.
-  numero_ticket: {tipo: ticket, etiquetas: ["TICKET", "N TICKET", "Nº TICKET", "ALBARAN"]}
-  # Instalación de destino marcada con X: se resuelve con detección de casillas
-  # (fase 2) sobre las opciones listadas aquí cuando se conozca el documento real.
-  destino_marcado: {tipo: casilla, opciones: []}
-  sello_texto:   {tipo: sello}
+  # Nº del DI: 21 cifras = NIMA del operador (10) + año (4) + secuencia (7).
+  di:              {tipo: di, seccion: cabecera, etiquetas: ["Nº", "N°", "N*", "NO"], patron: '\d{21}'}
+  fecha_traslado:  {tipo: fecha, seccion: cabecera, etiquetas: ["FECHA TRASLADO"]}
+  operador_nombre: {tipo: texto, seccion: operador, etiquetas: ["NOMBRE O RAZON SOCIAL"]}
+  operador_nif:    {tipo: nif, seccion: operador, etiquetas: ["C.I.F.", "CIF", "C.L.F.", "C.1.F."]}
+  operador_registro: {tipo: texto, seccion: operador, etiquetas: ["Nº REGISTRO", "N REGISTRO", "N* REGISTRO"]}
+  operador_direccion: {tipo: texto, seccion: operador, etiquetas: ["DIRECCION DEL CENTRO"]}
+  operador_nima:   {tipo: nima, seccion: operador, etiquetas: ["NIMA"]}
+  cliente_nombre:  {tipo: texto, seccion: origen, etiquetas: ["NOMBRE O RAZON SOCIAL"]}
+  cliente_nif:     {tipo: nif, seccion: origen, etiquetas: ["C.I.F.", "CIF", "C.L.F.", "C.1.F."]}
+  cliente_registro: {tipo: texto, seccion: origen, etiquetas: ["Nº REGISTRO", "N REGISTRO", "N* REGISTRO"]}
+  obra_direccion:  {tipo: texto, seccion: origen, etiquetas: ["DIRECCION DEL CENTRO"]}
+  cliente_nima:    {tipo: nima, seccion: origen, etiquetas: ["NIMA"]}
+  # Instalación de destino: la columna con la casilla marcada con X.
+  destino_marcado: {tipo: casilla}
+  destino_nombre:  {tipo: texto, bloque: destino_marcado, etiquetas: ["RAZON SOCIAL"]}
+  destino_direccion: {tipo: texto, bloque: destino_marcado, etiquetas: ["DIRECCION"]}
+  destino_municipio: {tipo: texto, bloque: destino_marcado, etiquetas: ["MUNICIPIO"]}
+  destino_telefono: {tipo: texto, bloque: destino_marcado, etiquetas: ["TELF.", "TELF", "TOLF."]}
+  destino_nif:     {tipo: nif, bloque: destino_marcado, etiquetas: ["CIF", "C.I.F."]}
+  destino_nima:    {tipo: nima, bloque: destino_marcado, etiquetas: ["NIMA"]}
+  destino_inscripcion: {tipo: texto, bloque: destino_marcado, etiquetas: ["Nº INSCRIPCION", "N INSCRIPCION", "N* INSCRIPCION", "INSCRIPCION"]}
+  destino_email:   {tipo: texto, bloque: destino_marcado, etiquetas: ["E-MAIL", "EMAIL", "E-MAB", "E-MALL"]}
+  # Tabla de residuos (una sola fila: un peso por DI). F = descripción tal cual.
+  descripcion_residuo: {tipo: texto, seccion: residuo, etiquetas: ["PRODUCTO / CODIGO LER"]}
+  # El código LER va dentro de la celda «PRODUCTO / CÓDIGO LER» (ver reglas.codigo_ler).
+  codigo_ler:      {tipo: ler}
+  kilos_estimados: {tipo: peso, unidad: kg, seccion: residuo, etiquetas: ["KG ESTIMADOS"]}
+  tratamiento:     {tipo: operacion, seccion: residuo, etiquetas: ["TRATAMIENTO"]}
+  kilos_reales:    {tipo: peso, unidad: kg, seccion: residuo, etiquetas: ["KG REALES"]}
+  fecha_inicio_traslado: {tipo: fecha, seccion: pie, etiquetas: ["FECHA INICIO DE TRASLADO"]}
+  fecha_entrega:   {tipo: fecha, etiquetas: ["FECHA ENTREGA", "FECHA DE ENTREGA"]}
+  # Bajo el formulario: sello del vertedero y número de báscula (ticket).
+  sello_texto:     {tipo: sello}
+  numero_ticket:   {tipo: ticket, patron: '\d{4,10}'}
 
 reglas:
   cantidad_recibida:
     usar: kilos_reales
     nunca: [kilos_estimados]
     si_ausente: pendiente
-    # Ejemplo de referencia: 8.500 kg estimados / 11.440 kg reales → 11.440
   numero_ticket: {si_ausente: pendiente, nota: "Número de báscula del vertedero junto al sello: no encontrado"}
+  tratamiento: {si_ausente: pendiente}
+  codigo_ler: {derivar_de: descripcion_residuo}
   aceptacion:
     regla_aprobada: true          # aprobada por la empresa el 2026-12-28
     evidencia: sello_texto
     valor: "SI"
     nota: "SÍ porque aparece el sello del vertedero (regla aprobada por la empresa)"
   coherencia_destino_sello: true
+  di_empieza_por_nima_operador: true
 
 ejemplos_referencia:
-  - {descripcion: "Documento de ejemplo de la especificación", kilos_estimados_kg: 8500, kilos_reales_kg: 11440, cantidad_recibida_kg: 11440}
+  - {descripcion: "Especificación inicial", kilos_estimados_kg: 8500, kilos_reales_kg: 11440, cantidad_recibida_kg: 11440}
+  - {descripcion: "DI_PRUEBA.pdf (real)", kilos_estimados_kg: 2500, kilos_reales_kg: 3320, cantidad_recibida_kg: 3320}
+
+# ---------------------------------------------------------------------------
+# PLANTILLA DE ZONAS – calibrada con el documento real DI_PRUEBA.pdf (Ricoh IM 370,
+# 200 ppp, 1 bit). Coordenadas en píxeles de la imagen de referencia ENDEREZADA;
+# en tiempo de ejecución se escalan con el marco detectado (bordes de las tablas),
+# así que sirven para cualquier resolución de escaneo.
+plantilla:
+  marco_referencia: [63, 327, 1472, 2016]     # izquierda, arriba, derecha, abajo
+  zonas:
+    fecha_traslado:   {caja: [1140, 158, 1472, 202]}
+    di:               {caja: [890, 262, 1245, 306]}
+    operador_nombre:  {caja: [68, 333, 802, 384]}
+    operador_nif:     {caja: [806, 333, 1134, 384]}
+    operador_registro: {caja: [1138, 333, 1470, 384]}
+    operador_direccion: {caja: [68, 387, 802, 440]}
+    operador_nima:    {caja: [1138, 387, 1470, 440]}
+    cliente_nombre:   {caja: [68, 543, 802, 596]}
+    cliente_nif:      {caja: [806, 543, 1134, 596]}
+    cliente_registro: {caja: [1138, 543, 1470, 596]}
+    obra_direccion:   {caja: [68, 599, 802, 652]}
+    cliente_nima:     {caja: [1138, 599, 1470, 652]}
+    descripcion_residuo: {caja: [66, 1055, 896, 1101]}
+    kilos_estimados:  {caja: [899, 1055, 1086, 1101]}
+    tratamiento:      {caja: [1089, 1055, 1276, 1101]}
+    kilos_reales:     {caja: [1279, 1055, 1470, 1101]}
+    fecha_inicio_traslado: {caja: [68, 1924, 1126, 1966]}
+    fecha_entrega:    {caja: [1129, 1924, 1470, 1970]}
+    # El código LER se toma de la misma celda que la descripción.
+    codigo_ler:       {caja: [66, 1055, 896, 1101]}
+  # Filas 2–10 de la tabla de residuos: deben estar vacías (un peso por DI).
+  vacias:
+    residuos_filas_extra: {caja: [66, 1104, 1470, 1540]}
+  # Instalaciones de destino: una casilla por columna; la marcada con X se elige.
+  casillas:
+    destino_marcado:
+      - {casilla: [64, 752, 112, 800], bloque: [64, 752, 416, 952]}
+      - {casilla: [417, 752, 465, 800], bloque: [417, 752, 768, 952]}
+      - {casilla: [768, 752, 816, 800], bloque: [768, 752, 1121, 952]}
+      - {casilla: [1121, 752, 1169, 800], bloque: [1121, 752, 1472, 952]}
+  # Zona del sello del vertedero y del número de báscula (ticket): bajo el formulario.
+  sello: {caja: [0, 2024, 1700, 2600]}

@@ -1,6 +1,7 @@
 # Mapeo de los campos extraídos a las 26 columnas de AGENTE_Y_TRANSPORTISTA.
 #
 # Respuestas de la empresa del 2026-12-28 incorporadas (ver docs/preguntas-pendientes.md).
+# Mapeo del formato 1 contrastado con un documento real (DI_PRUEBA.pdf).
 #
 # Tipos de origen por columna:
 #   <formato>: <campo>   valor leído del documento en ese formato
@@ -8,6 +9,7 @@
 #   constante: <valor>   mismo valor en todos los registros (configurable en ajustes)
 #   regla: <nombre>      resultado de una regla de negocio del formato
 #   vacia: true          la columna no se rellena
+#   pendiente: true      aún no se sabe qué va: queda para revisión manual
 #   manual: true         se rellena a mano en la revisión
 #   confirmado: false    pendiente de contrastar con PRUEBA.ods
 
@@ -29,24 +31,24 @@ columnas:
   H: {hj_carta_porte: obra_direccion, recytrack_di: origen_direccion, confirmado: true}
   I: {hj_carta_porte: cliente_nif, recytrack_di: origen_nif, confirmado: true}
   J: {hj_carta_porte: cliente_nima, recytrack_di: origen_nima, confirmado: true}
-  K: {constante: null, confirmado: false,
-      nota: "Nº de inscripción de Hermanos Jiménez: falta el número exacto"}
-  # L–O: planta / instalación de destino (la marcada con X en el formato 1)
-  L: {hj_carta_porte: destino_marcado, recytrack_di: destino_nombre, confirmado: false}
-  M: {recytrack_di: destino_direccion, confirmado: false}
-  N: {recytrack_di: destino_nif, confirmado: false}
-  O: {recytrack_di: destino_nima, confirmado: false}
-  P: {constante: "P03/P04", confirmado: true, nota: "Inscripción de la planta, igual en todos los registros"}
-  # Q–T: la empresa indica que el transportista no se registra en el listado
-  Q: {vacia: true, confirmado: false, nota: "Comprobar con PRUEBA.ods qué contienen los registros existentes"}
-  R: {vacia: true, confirmado: false}
-  S: {vacia: true, confirmado: false}
-  T: {vacia: true, confirmado: false}
+  K: {constante: "A02", confirmado: true, nota: "Nº de inscripción de Hermanos Jiménez"}
+  # L–O: pendiente de que la empresa indique qué datos van aquí
+  L: {pendiente: true, nota: "Pendiente: ¿qué nombre va en L?"}
+  M: {pendiente: true}
+  N: {pendiente: true}
+  O: {pendiente: true}
+  P: {constante: "P03/P04", confirmado: true, nota: "Igual en todos los registros"}
+  # Q–T: datos de la planta de reciclaje (instalación de destino marcada en el DI)
+  Q: {hj_carta_porte: destino_nombre, recytrack_di: destino_nombre, confirmado: true}
+  R: {hj_carta_porte: destino_nif, recytrack_di: destino_nif, confirmado: true}
+  S: {hj_carta_porte: destino_nima, recytrack_di: destino_nima, confirmado: true}
+  T: {hj_carta_porte: destino_inscripcion, recytrack_di: destino_inscripcion, confirmado: true}
   U: {hj_carta_porte: tratamiento, recytrack_di: tratamiento, confirmado: true,
       nota: "Viene en el DI; si falta, queda pendiente"}
   V: {regla: cantidad_recibida, confirmado: true, nota: "En kg. Peso real (F1) / peso de aceptación (F2)"}
   W: {hj_carta_porte: fecha_entrega, recytrack_di: fecha_entrega, confirmado: true,
       nota: "Fecha de entrega (abajo)"}
-  X: {recytrack_di: fecha_aceptacion, confirmado: false, nota: "Pendiente: qué fecha va aquí"}
+  X: {hj_carta_porte: fecha_entrega, recytrack_di: fecha_entrega, confirmado: true,
+      nota: "Fecha de entrega de abajo a la derecha"}
   Y: {regla: aceptacion, confirmado: true, nota: "SÍ cuando aparece el sello del vertedero"}
   Z: {manual: true}

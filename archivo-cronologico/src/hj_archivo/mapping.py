@@ -50,6 +50,8 @@ def build_row(doc: ExtractedDocument, cfg: MappingConfig, next_numero: int | Non
             fv = (FieldValue(val, confidence=1.0, source=Source.RULE, status=Status.OK,
                              notes=["Valor fijo configurado por la empresa"])
                   if val not in (None, "") else FieldValue.missing(spec.get("nota") or "Constante sin configurar"))
+        elif spec.get("pendiente"):
+            fv = FieldValue.missing(spec.get("nota") or "Columna aún sin definir con la empresa")
         elif spec.get("vacia"):
             fv = FieldValue(None, status=Status.OK, notes=["Columna que no se rellena"])
         elif spec.get("manual"):

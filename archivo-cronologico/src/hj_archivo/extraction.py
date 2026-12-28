@@ -123,7 +123,7 @@ def parse_typed(fd: FieldDef, raw: str, catalogs: dict | None = None) -> tuple[o
             return None, Status.PENDIENTE, [c.message]
         return c.value, Status.OK if c.ok else Status.DUDOSO, [c.message] if c.message else []
     if t == "peso":
-        c = v.parse_weight(raw)
+        c = v.parse_weight(raw, default_unit=fd.unit)
         if c.value is None:
             return None, Status.PENDIENTE, [c.message]
         return c.value, Status.OK if c.ok else Status.DUDOSO, [c.message] if c.message else []
@@ -142,6 +142,10 @@ def parse_typed(fd: FieldDef, raw: str, catalogs: dict | None = None) -> tuple[o
             return code, Status.DUDOSO, [f"Operación {code} no está en el catálogo"]
         return code, Status.OK, []
     if t == "di":
+        if fd.pattern:
+            m = re.search(fd.pattern, re.sub(r"\s+", "", raw.upper()))
+            if m:
+                return m.group(0), Status.OK, []
         tok = re.search(r"[A-Z0-9][A-Z0-9/\-_.]{3,59}", raw.upper().replace(" ", ""))
         if not tok:
             return None, Status.PENDIENTE, [f"No se reconoce un DI en {raw!r}"]
@@ -194,6 +198,13 @@ def extract_fields(lines: list[Line], fmt: FormatDef, catalogs: dict | None = No
             prev = doc.fields.get(h.field.key)
             if prev is None or prev.value is None:
                 doc.fields[h.field.key] = fv
+            elif prev.status != Status.OK and fv.status == Status.OK:
+                # Una lectura válida sustituye a otra que no superó la validación
+                # (p. ej. «Nº RnP: …» frente al «Nº» del DI).
+                fv.notes.append(f"Descartada otra lectura no válida: {prev.raw_text!r}")
+                doc.fields[h.field.key] = fv
+            elif prev.status == Status.OK and fv.status != Status.OK:
+                pass
             elif value is not None and not _same(prev.value, value):
                 prev.flag(Status.CONTRADICTORIO, f"Otro valor encontrado en la página {ln.page}: {raw!r}")
 
@@ -226,6 +237,18 @@ def apply_rules(doc: ExtractedDocument, fmt: FormatDef) -> None:
                     diff = result.value.kg - other.value.kg
                     result.notes.append(f"Referencia ({forbidden}): {other.value.kg} kg; diferencia {diff:+} kg")
         doc.fields["cantidad_recibida"] = result
+
+    for key, r in rules.items():
+        src_key = r.get("derivar_de") if isinstance(r, dict) else None
+        if not src_key or key not in fmt.fields:
+            continue
+        cur, src = doc.fields.get(key), doc.fields.get(src_key)
+        if (cur is None or cur.value is None) and src is not None and src.value:
+            value, status, notes = parse_typed(fmt.fields[key], str(src.value))
+            if value is not None:
+                doc.fields[key] = FieldValue(value, src.raw_text, src.confidence, src.source, src.page,
+                                             status=status if src.status == Status.OK else src.status,
+                                             notes=notes + [f"Tomado de '{src_key}'"])
 
     for key in ("numero_ticket", "tratamiento"):
         r = rules.get(key)

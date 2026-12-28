@@ -137,6 +137,9 @@ def parse_number_es(num: str) -> tuple[Decimal, bool]:
         return Decimal(s.replace(",", ".")), False
     if "." in s:
         parts = s.split(".")
+        if len(parts) == 2 and len(parts[1]) != 3 and len(parts[0]) >= 4:
+            # «2500.00»: con 4+ cifras antes del punto no puede ser separador de miles.
+            return Decimal(s), False
         if all(len(p) == 3 for p in parts[1:]):
             return Decimal(s.replace(".", "")), False
         return Decimal(s), True

@@ -40,11 +40,13 @@ def test_formato1_peso_real_no_estimado(formats, hj_text):
     q = doc.fields["cantidad_recibida"]
     assert q.value.kg == Decimal(11440) and q.status == Status.OK
     assert any("+2940" in n for n in q.notes)
-    assert doc.fields["di"].value == "HJ-2026-000123"
+    assert doc.fields["di"].value == "280001234520260000123"
     assert doc.fields["codigo_ler"].value == "17 01 07"
     assert doc.fields["tratamiento"].value == "R5"
     assert doc.fields["cliente_nombre"].value == "Construcciones Pérez S.A."  # conserva tildes
     assert doc.fields["fecha_traslado"].value.isoformat() == "2026-11-14"
+    assert doc.fields["fecha_entrega"].value.isoformat() == "2026-11-14"
+    assert doc.fields["kilos_reales"].value.unit_found is None   # «KG REALES» sin unidad → kg por la columna
     # Sin ticket en el documento → pendiente, nunca inventado
     assert doc.fields["numero_ticket"].value is None
     assert doc.fields["numero_ticket"].status == Status.PENDIENTE
@@ -54,7 +56,7 @@ def test_formato1_peso_real_no_estimado(formats, hj_text):
 
 def test_formato1_sin_peso_real_no_usa_estimado(formats, hj_text):
     fmt = next(f for f in formats if f.id == "hj_carta_porte")
-    txt = "\n".join(l for l in hj_text.splitlines() if "reales" not in l)
+    txt = "\n".join(l for l in hj_text.splitlines() if "REALES" not in l)
     q = extract_fields(lines(txt), fmt).fields["cantidad_recibida"]
     assert q.value is None and q.status == Status.PENDIENTE
 
@@ -79,14 +81,14 @@ def test_formato2_peso_de_aceptacion(formats, recy_text):
 
 def test_baja_confianza_marca_dudoso(formats, hj_text):
     fmt = next(f for f in formats if f.id == "hj_carta_porte")
-    ls = [Line(t, 0.55 if "reales" in t else 0.95) for t in hj_text.splitlines() if t.strip()]
+    ls = [Line(t, 0.55 if "REALES" in t else 0.95) for t in hj_text.splitlines() if t.strip()]
     doc = extract_fields(ls, fmt)
     assert doc.fields["cantidad_recibida"].status == Status.DUDOSO
 
 
 def test_valores_contradictorios(formats, hj_text):
     fmt = next(f for f in formats if f.id == "hj_carta_porte")
-    doc = extract_fields(lines(hj_text + "\nKilos reales: 12.000 kg\n"), fmt)
+    doc = extract_fields(lines(hj_text.replace("KG REALES: 11.440", "KG REALES: 11.440\nKG REALES: 12.000")), fmt)
     assert doc.fields["kilos_reales"].status == Status.CONTRADICTORIO
 
 
