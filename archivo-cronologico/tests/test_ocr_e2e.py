@@ -38,7 +38,7 @@ def test_ocr_formato2(tmp_path, recy_text, rotate, skew):
     p = render(recy_text, tmp_path / "scan.png", rotate, skew)
     pages = read_document(p)
     lines = [ln for pg in pages for ln in pg.lines]
-    det = detect_format("\n".join(l.text for l in lines), load_formats())
+    det = detect_format("\n".join(l.text for l in lines), load_formats(include_inactive=True))
     assert det.format and det.format.id == "recytrack_di"
     doc = extract_fields(lines, det.format, load_catalogs())
     assert doc.fields["cantidad_recibida"].value.kg == Decimal(4340)

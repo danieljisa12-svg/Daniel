@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 
 from hj_archivo.mapping import build_row, load_mapping
+from hj_archivo.masters import load_masters
 from hj_archivo.pipeline import process_file
 from hj_archivo.text import norm
 
@@ -50,8 +51,11 @@ def test_documento_real(case):
         r = SequenceMatcher(None, norm(got), norm(want)).ratio()
         if r < 0.9:
             errors.append(f"{k}: parecido {r:.0%} ({got!r})")
-    row = build_row(doc, load_mapping())
+    masters = load_masters()
+    row = build_row(doc, load_mapping(), masters=masters)
     for col, want in exp.get("columnas", {}).items():
+        if not masters and col in "QRST":
+            continue  # sin maestro importado (tools/importar_maestros.py) no se comprueban
         got = _as_str(row[col].value)
         if got != want:
             errors.append(f"columna {col}: esperado {want!r}, obtenido {got!r}")

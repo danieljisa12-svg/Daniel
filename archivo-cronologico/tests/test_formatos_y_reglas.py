@@ -10,7 +10,7 @@ from hj_archivo.models import Status
 
 @pytest.fixture(scope="module")
 def formats():
-    return load_formats()
+    return load_formats(include_inactive=True)
 
 
 def lines(text):
@@ -98,3 +98,7 @@ def test_formato_invalido_se_rechaza():
                       "reglas": {"cantidad_recibida": {"usar": "a", "nunca": ["a"]}}})
     with pytest.raises(FormatError):
         parse_format({"id": "x", "nombre": "x", "deteccion": {}, "campos": {"a": {"tipo": "inventado"}}})
+
+
+def test_recytrack_desactivado_por_defecto():
+    assert {f.id for f in load_formats()} == {"hj_carta_porte"}

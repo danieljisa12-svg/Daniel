@@ -1,8 +1,10 @@
 """Estructura exacta de la hoja AGENTE_Y_TRANSPORTISTA del archivo cronológico.
 
-Fuente: especificación del proyecto (sección 6). Pendiente de contrastar con PRUEBA.ods
-mediante ``tools/analizar_referencias.py``; la herramienta compara estas cabeceras con
-las reales carácter a carácter.
+Fuente: PRUEBA.ods real (2026-12-28). Las cabeceras de B y C del archivo real son
+«NUMERO2» y «FECHA2» (la especificación decía «NUMERO TICKET» y «FECHA»): manda el
+archivo, porque la regla es no cambiar cabeceras. La fila 4 agrupa las columnas en
+bloques: INFORMACIÓN GENERAL (A–D), RESIDUOS (E–F), OPERADOR (G–K), ORIGEN (L–P),
+DESTINO (Q–U), ACEPTACIÓN (V–Y) e INFORMACIÓN ADICIONAL (Z).
 """
 from __future__ import annotations
 
@@ -23,8 +25,8 @@ class Column:
 
 COLUMNS: tuple[Column, ...] = (
     Column("A", "NUMERO", "numero", True),
-    Column("B", "NUMERO TICKET", "numero_ticket", True),
-    Column("C", "FECHA", "fecha", False),
+    Column("B", "NUMERO2", "numero_ticket", True),   # nº de ticket de báscula
+    Column("C", "FECHA2", "fecha", False),            # fecha de traslado
     Column("D", "DI", "di", True),
     Column("E", "CODIGO LER", "codigo_ler", True),
     Column("F", "DESCRIPCIÓN CÓDIGO LER", "descripcion_ler", True),

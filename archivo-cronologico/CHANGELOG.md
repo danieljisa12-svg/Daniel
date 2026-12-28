@@ -1,5 +1,18 @@
 # Registro de cambios
 
+## [0.3.0] – 2026-12-28 – Archivo cronológico real y escritura segura
+
+### Añadido
+- Escritura segura en ODS: comprobación de bloqueo, cabeceras y duplicados; archivo temporal,
+  verificación celda a celda, copia de seguridad, sustitución atómica, diario de lotes y reversión.
+- Importación de maestros (plantas de destino, descripciones LER) desde el archivo cronológico.
+- `tools/registro_prueba.py` para pruebas supervisadas sobre copias.
+
+### Cambiado
+- Cabeceras reales (B «NUMERO2», C «FECHA2») y mapeo según los registros existentes.
+- La siguiente fila libre se calcula sobre B–Z (la columna A tiene notas sueltas).
+- RECYTRACK desactivado por defecto.
+
 ## [0.2.0] – 2026-12-28 – Formato 1 con documento real
 
 ### Añadido

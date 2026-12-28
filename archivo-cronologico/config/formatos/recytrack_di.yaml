@@ -4,6 +4,7 @@
 id: recytrack_di
 nombre: "Documento de Identificación de Residuos – RECYTRACK"
 estado: borrador
+activo: false   # la empresa no lo usa por ahora (2026-12-28)
 version: 1
 
 deteccion:

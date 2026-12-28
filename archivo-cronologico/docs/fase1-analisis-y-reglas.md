@@ -146,3 +146,29 @@ con el maestro de instalaciones (fase 3). Los valores verificados están en
 La plantilla está calibrada con **un único documento**. Hace falta probarla con más
 escaneos (otros clientes y destinos, hojas más torcidas, escaneos en gris o a 300 ppp)
 antes de darla por estable.
+
+## 8. Archivo cronológico real (PRUEBA.ods)
+
+- Paquete ODS 1.4 sencillo: `content.xml` (≈ 1 MB), `styles.xml`, `meta.xml`, sin fórmulas,
+  validaciones ni protección. Hojas: AGENTE_Y_TRANSPORTISTA, Hoja2, Hoja1 (vacías).
+- **Cabeceras reales**: B = «NUMERO2» y C = «FECHA2» (no «NUMERO TICKET» / «FECHA»). El
+  esquema usa las reales.
+- Fila 4: bloques INFORMACIÓN GENERAL · RESIDUOS · OPERADOR (G–K) · ORIGEN (L–P) · DESTINO
+  (Q–T) · ACEPTACIÓN · INFORMACIÓN ADICIONAL. Esto corrige la hipótesis anterior: G–K es
+  el operador (siempre Hermanos Jiménez) y L–P el productor.
+- 2 registros (filas 6–7). Las filas siguientes ya tienen formato de celda (estilos por
+  columna): la escritura conserva el estilo de cada celda y solo pone el valor.
+- Tipos en los registros: B, E, J, S, V números; C, W, X fechas (formato dd/mm/aaaa);
+  resto texto. Se respetan. Un número con cero inicial o más de 15 cifras se escribe como
+  texto para no perder precisión.
+- Filtro «Tabla1» sobre A5:Z7791.
+- Columna A con notas sueltas en filas 2294–5349 sin datos en B–Z: no cuentan como
+  registros; la siguiente fila libre se calcula sobre B–Z (fila 8).
+- Maestros importados de los registros (`tools/importar_maestros.py` → `datos/maestros.yaml`,
+  fuera de Git): plantas de destino por NIF y descripción de F por código LER.
+
+## 9. Escritura comprobada
+
+`tools/registro_prueba.py` procesó DI_PRUEBA.pdf y lo añadió en la fila 8 de una **copia**.
+La verificación posterior confirmó que solo cambiaron las celdas de esa fila. LibreOffice
+abre la copia y lee la fila con los mismos tipos y formatos que las existentes.

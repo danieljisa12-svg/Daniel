@@ -1,54 +1,62 @@
 # Mapeo de los campos extraídos a las 26 columnas de AGENTE_Y_TRANSPORTISTA.
 #
-# Respuestas de la empresa del 2026-12-28 incorporadas (ver docs/preguntas-pendientes.md).
-# Mapeo del formato 1 contrastado con un documento real (DI_PRUEBA.pdf).
+# Basado en los registros reales de PRUEBA.ods (filas 6 y 7) y en las respuestas de la
+# empresa (docs/preguntas-pendientes.md). La fila 4 del archivo agrupa las columnas:
+#   A–D INFORMACIÓN GENERAL · E–F RESIDUOS · G–K OPERADOR · L–P ORIGEN
+#   Q–U DESTINO · V–Y ACEPTACIÓN · Z INFORMACIÓN ADICIONAL
 #
-# Tipos de origen por columna:
-#   <formato>: <campo>   valor leído del documento en ese formato
-#   correlativo: true    la aplicación asigna el último NUMERO + 1 al registrar
-#   constante: <valor>   mismo valor en todos los registros (configurable en ajustes)
-#   regla: <nombre>      resultado de una regla de negocio del formato
-#   vacia: true          la columna no se rellena
-#   pendiente: true      aún no se sabe qué va: queda para revisión manual
-#   manual: true         se rellena a mano en la revisión
-#   confirmado: false    pendiente de contrastar con PRUEBA.ods
+# Origen del valor de cada columna:
+#   campo: <campo>          valor leído del documento
+#   constante: <valor>      mismo valor en todos los registros
+#   maestro: {tabla, clave, columna}
+#                           valor del maestro importado del archivo cronológico
+#                           (datos/maestros.yaml), buscado por el campo «clave» del DI
+#   equivalencia: {tabla, clave}
+#                           descripción usada por la empresa para ese código
+#   respaldo: <campo>       si el maestro no tiene el dato, se usa el del documento
+#                           marcado como dudoso
+#   regla: <nombre>         resultado de una regla de negocio del formato
+#   pendiente: true         aún sin definir: se rellena en la revisión
+#   manual: true            opcional, a mano
+# Formato de la celda (como en los registros existentes):
+#   tipo: texto | numero | fecha      (por defecto texto)
+#   prefijo, formato: ler_compacto    transformaciones del valor
 
-unidad_cantidad: kg            # confirmado por la empresa
-formato_fecha: pendiente       # se verá en PRUEBA.ods (fecha real o texto)
+unidad_cantidad: kg
+mayusculas: true          # los registros existentes están en MAYÚSCULAS
 
 columnas:
-  A: {correlativo: true, confirmado: true, nota: "Correlativo para llevar la cuenta"}
-  B: {hj_carta_porte: numero_ticket, recytrack_di: numero_ticket, confirmado: true,
-      nota: "Número de la báscula del vertedero que aparece abajo junto al sello. Nunca se inventa"}
-  C: {hj_carta_porte: fecha_traslado, recytrack_di: fecha_traslado, confirmado: true,
-      nota: "Fecha de traslado (arriba a la derecha)"}
-  D: {hj_carta_porte: di, recytrack_di: di, confirmado: true}
-  E: {hj_carta_porte: codigo_ler, recytrack_di: codigo_ler, confirmado: true}
-  F: {hj_carta_porte: descripcion_residuo, recytrack_di: descripcion_residuo, confirmado: true,
-      nota: "Descripción tal como aparece en el DI (p. ej. «mixto asfáltico LER 170107»)"}
-  # G–J: productor = origen del traslado
-  G: {hj_carta_porte: cliente_nombre, recytrack_di: origen_nombre, confirmado: true}
-  H: {hj_carta_porte: obra_direccion, recytrack_di: origen_direccion, confirmado: true}
-  I: {hj_carta_porte: cliente_nif, recytrack_di: origen_nif, confirmado: true}
-  J: {hj_carta_porte: cliente_nima, recytrack_di: origen_nima, confirmado: true}
-  K: {constante: "A02", confirmado: true, nota: "Nº de inscripción de Hermanos Jiménez"}
-  # L–O: pendiente de que la empresa indique qué datos van aquí
-  L: {pendiente: true, nota: "Pendiente: ¿qué nombre va en L?"}
-  M: {pendiente: true}
-  N: {pendiente: true}
-  O: {pendiente: true}
-  P: {constante: "P03/P04", confirmado: true, nota: "Igual en todos los registros"}
-  # Q–T: datos de la planta de reciclaje (instalación de destino marcada en el DI)
-  Q: {hj_carta_porte: destino_nombre, recytrack_di: destino_nombre, confirmado: true}
-  R: {hj_carta_porte: destino_nif, recytrack_di: destino_nif, confirmado: true}
-  S: {hj_carta_porte: destino_nima, recytrack_di: destino_nima, confirmado: true}
-  T: {hj_carta_porte: destino_inscripcion, recytrack_di: destino_inscripcion, confirmado: true}
-  U: {hj_carta_porte: tratamiento, recytrack_di: tratamiento, confirmado: true,
-      nota: "Viene en el DI; si falta, queda pendiente"}
-  V: {regla: cantidad_recibida, confirmado: true, nota: "En kg. Peso real (F1) / peso de aceptación (F2)"}
-  W: {hj_carta_porte: fecha_entrega, recytrack_di: fecha_entrega, confirmado: true,
-      nota: "Fecha de entrega (abajo)"}
-  X: {hj_carta_porte: fecha_entrega, recytrack_di: fecha_entrega, confirmado: true,
-      nota: "Fecha de entrega de abajo a la derecha"}
-  Y: {regla: aceptacion, confirmado: true, nota: "SÍ cuando aparece el sello del vertedero"}
+  A: {pendiente: true, tipo: numero,
+      nota: "NUMERO: en PRUEBA.ods está vacío en los registros; confirmar desde qué número se cuenta"}
+  B: {campo: numero_ticket, tipo: numero}
+  C: {campo: fecha_traslado, tipo: fecha}
+  D: {campo: di, prefijo: "DI", confirmado: false,
+      nota: "En el archivo: «DI» + 22 cifras; el DI impreso tiene 21. Confirmar con la empresa"}
+  E: {campo: codigo_ler, formato: ler_compacto, tipo: numero}
+  F: {equivalencia: {tabla: ler_descripciones, clave: codigo_ler}, respaldo: descripcion_residuo,
+      nota: "En el archivo, F lleva una descripción propia por código (p. ej. 200307 → VOLUMINOSO)"}
+  # OPERADOR: siempre Hermanos Jiménez (se comprueba con el CIF del operador del DI)
+  G: {constante: "CUBAS HERMANOS JIMENEZ"}
+  H: {constante: "C/SERRANO FERNANDEZ Nº10"}
+  I: {constante: "B92579093", verificar_con: operador_nif}
+  J: {constante: "2990000460", tipo: numero}
+  K: {constante: "A02"}
+  # ORIGEN: productor (origen del traslado), tal como aparece en el DI
+  L: {campo: cliente_nombre}
+  M: {campo: obra_direccion}
+  N: {campo: cliente_nif}
+  O: {campo: cliente_nima, tipo: numero}
+  P: {constante: "P03/P04"}
+  # DESTINO: planta de reciclaje marcada en el DI, con los datos que usa la empresa
+  Q: {maestro: {tabla: destinos, clave: destino_nif, columna: Q}, respaldo: destino_nombre}
+  R: {maestro: {tabla: destinos, clave: destino_nif, columna: R}, respaldo: destino_nif}
+  S: {maestro: {tabla: destinos, clave: destino_nif, columna: S}, respaldo: destino_nima, tipo: numero}
+  T: {maestro: {tabla: destinos, clave: destino_nif, columna: T},
+      nota: "En el archivo es «G04/G05», no la inscripción impresa en el DI"}
+  U: {campo: tratamiento}
+  # ACEPTACIÓN
+  V: {regla: cantidad_recibida, tipo: numero}
+  W: {campo: fecha_entrega, tipo: fecha}
+  X: {campo: fecha_entrega, tipo: fecha}
+  Y: {regla: aceptacion}
   Z: {manual: true}

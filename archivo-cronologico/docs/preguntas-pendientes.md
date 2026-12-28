@@ -26,9 +26,31 @@
 | Columnas Q–T | Datos de la planta de reciclaje |
 | ¿«P03/P04» exactamente así? | Sí |
 
+## Lo que muestra PRUEBA.ods (2026-12-28)
+
+El archivo real resuelve dudas anteriores (la fila 4 agrupa las columnas):
+
+| Columnas | Bloque | Contenido en los registros existentes |
+|---|---|---|
+| A | NUMERO | Vacía en los registros (hay notas sueltas más abajo: «TIENE 3», «AGO»…) |
+| B «NUMERO2» | Ticket | Número (234981) |
+| C «FECHA2» | Fecha | Fecha (traslado) |
+| D | DI | «DI» + 22 cifras |
+| E–F | RESIDUOS | LER como número (170904) y descripción propia de la empresa |
+| G–K | OPERADOR | Siempre CUBAS HERMANOS JIMENEZ · C/SERRANO FERNANDEZ Nº10 · B92579093 · 2990000460 · A02 |
+| L–P | ORIGEN | Productor: nombre, dirección, NIF, NIMA (vacío), «P03/P04» |
+| Q–T | DESTINO | Planta: nombre corto (ARECOSUR), NIF, NIMA, «G04/G05» |
+| U | Tratamiento | R5 o vacío |
+| V–Y | ACEPTACIÓN | kg (número), fecha de entrega, fecha de aceptación (= entrega), «SI» |
+
+Por tanto: W = X = fecha de entrega (confirmado por los datos); L–O = productor.
+
 ## Lo que aún falta confirmar
 
 | # | Pregunta |
 |---|---|
-| A | ¿Qué datos van en **L, M, N y O** (NOMBRE/RAZÓN SOCIAL3, DIRECCIÓN4, NIF5, NIMA6)? Con Q–T para la planta, ¿van aquí los de Hermanos Jiménez, otros, o se dejan vacías? |
-| B | ¿La columna W (FECHA DE ENTREGA) lleva la misma fecha que X? |
+| A | Columna A (NUMERO): está vacía en los dos registros. ¿Se deja vacía o se numera? ¿Desde qué número? |
+| B | El DI impreso tiene 21 cifras (299000046020260015615) y los del archivo «DI» + 22. ¿Cómo se apunta? |
+| C | Columna F: el archivo usa una descripción propia por código (200307 → VOLUMINOSO), no la del DI. ¿Se usa la ya registrada para ese código y, si el código es nuevo, la del DI? |
+| D | Columna T: «G04/G05» en las dos plantas. ¿Es igual para todas las plantas? |
+| E | Columna A, filas 2294–5349: hay notas sueltas de otros años. ¿Se pueden borrar? Al llegar a esa fila el programa se detiene para no sobrescribirlas. |

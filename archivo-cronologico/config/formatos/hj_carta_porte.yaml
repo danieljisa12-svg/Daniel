@@ -24,7 +24,7 @@ secciones:
 
 campos:
   # Nº del DI: 21 cifras = NIMA del operador (10) + año (4) + secuencia (7).
-  di:              {tipo: di, seccion: cabecera, etiquetas: ["Nº", "N°", "N*", "NO"], patron: '\d{21}'}
+  di:              {tipo: di, seccion: cabecera, etiquetas: ["Nº", "N°", "N*", "NO"], patron: '\d{21,22}'}
   fecha_traslado:  {tipo: fecha, seccion: cabecera, etiquetas: ["FECHA TRASLADO"]}
   operador_nombre: {tipo: texto, seccion: operador, etiquetas: ["NOMBRE O RAZON SOCIAL"]}
   operador_nif:    {tipo: nif, seccion: operador, etiquetas: ["C.I.F.", "CIF", "C.L.F.", "C.1.F."]}

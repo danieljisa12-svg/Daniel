@@ -68,6 +68,7 @@ class Report:
     duplicate_di: dict[str, list[int]] = field(default_factory=dict)
     numero_pattern: str | None = None
     units_hint: str | None = None
+    stray_a_notes: int = 0               # notas sueltas en A sin datos en B–Z
 
 
 def _cell_text(el) -> str | None:
@@ -181,8 +182,12 @@ def analyze(path: str | Path) -> Report:
     last = None
     for n in range(schema.FIRST_DATA_ROW, len(rows) + 1):
         r = row(n)
-        filled = [c for c in r[:26] if c.value is not None or c.formula]
+        # Un registro es una fila con datos en B–Z. La columna A del archivo real tiene
+        # notas sueltas (p. ej. «TIENE 3», «AGO») en filas sin registro: no cuentan.
+        filled = [c for c in r[1:26] if (c.value not in (None, "")) or c.formula]
         if not filled:
+            if r and r[0].value not in (None, ""):
+                rep.stray_a_notes += 1
             continue
         if last is not None and n != last + 1:
             rep.gaps.extend(range(last + 1, n))

@@ -7,20 +7,20 @@ sesión.
 
 | Fase | Estado | Notas |
 |---|---|---|
-| 1. Análisis y reglas | **Completada** salvo PRUEBA.ods | Formato 1 analizado con un documento real; falta el .ods y un RECYTRACK. |
+| 1. Análisis y reglas | **Completada** | Formato 1 y PRUEBA.ods analizados. RECYTRACK desactivado (la empresa no lo usa). |
 | 2. Reconocimiento documental | **Avanzada** | Formato 1 por zonas (casillas, sello, ticket, QR) validado con 1 documento real. Separación de documentos por página. Falta: RECYTRACK real, más muestras, IA opcional. |
-| 3. Base de datos y validaciones | Validaciones hechas | Falta SQLite y maestros. |
-| 4. Escritura segura | Pendiente | Solo existe el inspector de solo lectura. |
+| 3. Base de datos y validaciones | Parcial | Validaciones hechas; maestros importados del .ods (YAML). Falta SQLite. |
+| 4. Escritura segura | **Hecha (en copias)** | `ods_writer.py`: bloqueo, copia, verificación, diario, reversión. Probada sobre copia de PRUEBA.ods. Falta prueba supervisada para activar el archivo real. |
 | 5. Interfaz | Pendiente | |
 | 6. Monitorización de escaneos | Pendiente | |
-| 7. Pruebas completas | Pendiente | 50 pruebas (incluye 1 con documento real). |
+| 7. Pruebas completas | Parcial | 62 pruebas: duplicados, bloqueo, interrupción, reversión, documento real. |
 | 8. Instalador y documentación | Pendiente | |
 
 ## Bloqueos
 
-1. **PRUEBA.ods no recibido** (estructura real, registros existentes, siguiente fila).
-2. **Ningún documento RECYTRACK real** todavía.
-3. Preguntas abiertas en `docs/preguntas-pendientes.md`: qué va en L–O y si W = X.
+1. Preguntas abiertas en `docs/preguntas-pendientes.md`: NUMERO (A), formato del DI (21 vs 22
+   cifras), descripción F, «G04/G05» en T y notas sueltas de la columna A.
+2. Solo hay 1 documento real: hacen falta más escaneos para dar la plantilla por estable.
 
 ## Hecho en la sesión 1 (2026-11-25)
 
@@ -58,14 +58,24 @@ sesión.
 - Formato 1 reescrito con las etiquetas reales y la plantilla calibrada.
 - Prueba con documento real: `referencias/<doc>.esperado.json` + `tests/test_documentos_reales.py`.
 
+## Sesión 2 (cont.) – PRUEBA.ods y escritura segura
+
+- Recibido PRUEBA.ods (en `referencias/`, fuera de Git). Cabeceras reales B «NUMERO2», C «FECHA2».
+- Mapeo rehecho con los registros reales: G–K operador (constantes), L–P origen, Q–T destino
+  desde el maestro de plantas, F por equivalencia LER, D con prefijo «DI», E compacto, mayúsculas.
+- `masters.py` + `tools/importar_maestros.py` → `datos/maestros.yaml`.
+- `spreadsheet/ods_writer.py`: escritura segura, verificación, diario y reversión.
+- `tools/registro_prueba.py`: escaneo → fila → COPIA del cronológico.
+- RECYTRACK desactivado (`activo: false`).
+
 ## Próximos pasos
 
-1. Con PRUEBA.ods: verificar cabeceras, tipos de celda, siguiente fila y patrón de NUMERO.
-2. Con más escaneos del formato 1 y uno de RECYTRACK: ampliar `*.esperado.json` y ajustar.
+1. Respuestas pendientes → ajustar A, D, F, T.
+2. Más escaneos del formato 1 → ampliar `*.esperado.json` y ajustar la plantilla.
 3. Fase 3: esquema SQLite, maestro de instalaciones (corrige nombres como «Ecológicas»),
    duplicados por DI + QR + huella del archivo.
-4. Fase 4: escritura segura en el .ods (cuidado: Decimal.normalize() da «3.32E+3»; usar
-   formato fijo al escribir números).
+4. Fase 5: interfaz (revisión con documento a la izquierda y 26 columnas a la derecha).
+5. Fase 6: vigilancia de la carpeta del escáner.
 
 ## Entorno de desarrollo
 

@@ -33,7 +33,8 @@ src/hj_archivo/
   pipeline.py      páginas → documentos → campos (respaldo por etiquetas)    [hecho]
   mapping.py       fila de 26 columnas con procedencia                       [hecho]
   db/              SQLite, maestros, historial                               [fase 3]
-  spreadsheet/writer.py  escritura segura con copia y verificación           [fase 4]
+  spreadsheet/ods_writer.py  escritura segura, verificación, reversión      [hecho]
+  masters.py       maestros importados del archivo cronológico               [hecho]
   ui/              interfaz Qt                                               [fase 5]
   watcher.py       carpeta de escaneos y flujo de carpetas                   [fase 6]
 ```

@@ -12,7 +12,7 @@ from hj_archivo.models import FieldValue, Source, Status
 
 @pytest.fixture(scope="module")
 def fmts():
-    return {f.id: f for f in load_formats()}
+    return {f.id: f for f in load_formats(include_inactive=True)}
 
 
 def _doc(text, fmt):
@@ -29,33 +29,40 @@ def test_aceptacion_si_con_sello_del_vertedero(fmts, hj_text):
     assert acc.value == "SI" and acc.source == Source.RULE and acc.status == Status.OK
 
 
+MASTERS = {
+    "destinos": {"B12345674": {"Q": "PLANTA EJEMPLO", "R": "B-12345674", "S": "2800011111", "T": "G04/G05"}},
+    "ler_descripciones": {"170107": {"MEZCLA DE HORMIGÓN": 3}},
+}
+
+
 def test_fila_formato1(fmts, hj_text):
-    row = build_row(_doc(hj_text, fmts["hj_carta_porte"]), load_mapping(), next_numero=125)
-    assert row["A"].value == "125"
+    doc = _doc(hj_text, fmts["hj_carta_porte"])
+    row = build_row(doc, load_mapping(), masters=MASTERS)
+    assert row["A"].status == Status.PENDIENTE                    # NUMERO sin definir
     assert row["C"].value.isoformat() == "2026-11-14"
-    assert row["D"].value == "280001234520260000123"
-    assert row["E"].value == "17 01 07"
-    assert row["F"].value == "170107 MIXTO HORMIGON LER 170107"   # tal como en el DI
-    assert row["G"].value == "Construcciones Pérez S.A."
-    assert row["H"].value == "C/ Mayor 12, Móstoles"
-    assert row["K"].value == "A02"
-    assert row["P"].value == "P03/P04"
-    assert all(row[c].status == Status.PENDIENTE for c in "LMNO")   # sin definir aún
-    assert row["J"].value is None                                     # «NIMA: -» en el DI
-    assert row["V"].value == Decimal(11440)                        # kg
-    assert row["W"].value.isoformat() == "2026-11-14"
+    assert row["D"].value == "DI280001234520260000123"            # prefijo «DI» como en el archivo
+    assert row["E"].value == "170107"                             # sin espacios, como en el archivo
+    assert row["F"].value == "MEZCLA DE HORMIGÓN" and row["F"].source == Source.DATABASE
+    assert [row[c].value for c in "GHIJK"] == ["CUBAS HERMANOS JIMENEZ", "C/SERRANO FERNANDEZ Nº10",
+                                               "B92579093", "2990000460", "A02"]
+    assert row["I"].status == Status.CONTRADICTORIO               # el DI de ejemplo trae otro CIF de operador
+    assert row["L"].value == "CONSTRUCCIONES PÉREZ S.A."          # ORIGEN en mayúsculas
+    assert row["M"].value == "C/ MAYOR 12, MÓSTOLES"
+    assert row["O"].value is None and row["P"].value == "P03/P04"
+    assert row["V"].value == Decimal(11440)                       # kg
     assert row["B"].value is None and row["B"].status == Status.PENDIENTE
 
 
-def test_fila_formato2(fmts, recy_text):
-    row = build_row(_doc(recy_text, fmts["recytrack_di"]), load_mapping())
-    assert row["A"].status == Status.PENDIENTE   # se asigna al registrar
-    assert row["V"].value == Decimal(4340)
-    assert row["G"].value == "Promociones Norte S.L." and row["J"].value == "2800099999"
-    assert row["Q"].value == "Planta de Reciclaje Ejemplo S.L."   # Q–T: planta de reciclaje
-    assert row["S"].value == "2800011111"
-    assert row["X"].status == Status.PENDIENTE   # sin «Fecha de entrega» en el ejemplo
-    assert row["U"].status == Status.PENDIENTE   # tratamiento vacío en el DI
+def test_destino_desde_maestro_y_respaldo(fmts, hj_text):
+    doc = _doc(hj_text, fmts["hj_carta_porte"])
+    doc.fields["destino_nif"] = FieldValue("B12345674", "CIF: B12345674", 0.9, Source.OCR, status=Status.OK)
+    doc.fields["destino_nombre"] = FieldValue("Planta Ejemplo, S.L.", "x", 0.9, Source.OCR, status=Status.OK)
+    row = build_row(doc, load_mapping(), masters=MASTERS)
+    assert [row[c].value for c in "QRST"] == ["PLANTA EJEMPLO", "B-12345674", "2800011111", "G04/G05"]
+    assert all(row[c].source == Source.DATABASE for c in "QRST")
+    row = build_row(doc, load_mapping(), masters={})               # sin maestro: dato del DI, dudoso
+    assert row["Q"].value == "PLANTA EJEMPLO, S.L." and row["Q"].status == Status.DUDOSO
+    assert row["T"].value is None
 
 
 def test_mapeo_no_altera_documento(fmts, recy_text):

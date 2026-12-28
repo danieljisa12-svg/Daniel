@@ -44,6 +44,7 @@ class FormatDef:
     examples: list[dict[str, Any]]
     template: dict[str, Any] | None = None
     path: Path | None = None
+    active: bool = True
 
 
 class FormatError(ValueError):
@@ -91,10 +92,12 @@ def parse_format(data: dict[str, Any], path: Path | None = None) -> FormatDef:
         excluding=list(det.get("excluyentes", [])), threshold=float(det.get("umbral", 0.6)),
         sections=list(data.get("secciones", [])), fields=fields, rules=rules,
         examples=list(data.get("ejemplos_referencia", [])), template=tpl, path=path,
+        active=bool(data.get("activo", True)),
     )
 
 
-def load_formats(directory: Path | None = None) -> list[FormatDef]:
+def load_formats(directory: Path | None = None, include_inactive: bool = False) -> list[FormatDef]:
+    """Formatos activos (``activo: false`` en el YAML lo excluye de la detección)."""
     directory = directory or CONFIG_DIR / "formatos"
     out = []
     for p in sorted(directory.glob("*.yaml")):
@@ -103,7 +106,7 @@ def load_formats(directory: Path | None = None) -> list[FormatDef]:
     ids = [f.id for f in out]
     if len(ids) != len(set(ids)):
         raise FormatError("Hay identificadores de formato repetidos")
-    return out
+    return out if include_inactive else [f for f in out if f.active]
 
 
 @dataclass
