@@ -236,9 +236,20 @@ def apply_rules(doc: ExtractedDocument, fmt: FormatDef) -> None:
 
     acc = rules.get("aceptacion")
     if acc is not None:
-        # Sin regla aprobada por el usuario la aceptación nunca se deduce.
         if not acc.get("regla_aprobada"):
+            # Sin regla aprobada por el usuario la aceptación nunca se deduce.
             doc.fields["aceptacion"] = FieldValue.missing(acc.get("nota") or "Aceptación pendiente: no hay regla aprobada")
+        else:
+            evid = doc.fields.get(acc["evidencia"], FieldValue.missing())
+            if evid.value:
+                doc.fields["aceptacion"] = FieldValue(
+                    acc.get("valor", "SI"), raw_text=evid.raw_text, confidence=evid.confidence,
+                    source=Source.RULE, page=evid.page,
+                    status=Status.OK if evid.status == Status.OK else Status.DUDOSO,
+                    notes=[acc.get("nota") or f"Deducido de '{acc['evidencia']}' por regla aprobada"])
+            else:
+                doc.fields["aceptacion"] = FieldValue.missing(
+                    f"No se detectó '{acc['evidencia']}': aceptación pendiente de revisión")
 
 
 def weight_in(fv: FieldValue, unit: str) -> Decimal | None:

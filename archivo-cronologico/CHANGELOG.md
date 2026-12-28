@@ -1,5 +1,15 @@
 # Registro de cambios
 
+## [0.1.1] – 2026-12-28
+
+### Cambiado
+- Reglas acordadas con la empresa: NUMERO correlativo, ticket de báscula, cantidad en kg,
+  fechas de traslado y entrega, descripción del DI en F, inscripciones fijas en K y P
+  («P03/P04»), Q–T vacías y aceptación «SI» cuando aparece el sello del vertedero.
+
+### Añadido
+- `mapping.py`: construcción de la fila de 26 columnas con su procedencia por celda.
+
 ## [0.1.0] – 2026-11-25 – Fase 1
 
 ### Añadido

@@ -13,15 +13,16 @@ sesión.
 | 4. Escritura segura | Pendiente | Solo existe el inspector de solo lectura. |
 | 5. Interfaz | Pendiente | |
 | 6. Monitorización de escaneos | Pendiente | |
-| 7. Pruebas completas | Pendiente | 45 pruebas unitarias/e2e actuales. |
+| 7. Pruebas completas | Pendiente | 49 pruebas unitarias/e2e actuales. |
 | 8. Instalador y documentación | Pendiente | |
 
 ## Bloqueos
 
 1. **PRUEBA.ods y fotografías no recibidos.** No están en el repositorio. Colocar copias en
    `referencias/` y ejecutar `python tools/analizar_referencias.py referencias/`.
-2. Decisiones de negocio: `docs/preguntas-pendientes.md` (NUMERO, ticket, unidad,
-   equivalencias LER, inscripciones, aceptación).
+2. Quedan 4 preguntas menores en `docs/preguntas-pendientes.md`: el nº de inscripción
+   de Hermanos Jiménez (columna K), la fecha de la columna X, si Q–T van siempre
+   vacías y si «P03/P04» se escribe exactamente así.
 
 ## Hecho en la sesión 1 (2026-11-25)
 
@@ -38,6 +39,15 @@ sesión.
 - Lector local: texto PDF, OCR Tesseract, orientación OSD, inclinación, CLAHE, QR.
 - Inspector ODS/XLSX de solo lectura y herramienta de análisis con verificación SHA-256.
 - Pruebas: 45 (incluye OCR real sobre escaneos sintéticos girados 180° e inclinados).
+
+## Sesión 2 (2026-12-28)
+
+- La empresa respondió a las 12 preguntas. Incorporado a `config/columnas.yaml`, a los
+  formatos y a las reglas: A correlativo; B = número de báscula junto al sello; V en
+  kg; C = traslado, W = entrega; F = descripción del DI; K = inscripción de HJ (fija);
+  P = «P03/P04»; Q–T vacías; Y = «SI» con sello del vertedero; un peso por DI.
+- Nuevo `mapping.py`: construye la fila de 26 columnas con su procedencia.
+- 49 pruebas.
 
 ## Próximos pasos
 

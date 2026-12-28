@@ -39,6 +39,8 @@ campos:
   kilos_reales:  {tipo: peso, etiquetas: ["KILOS REALES", "KG REALES", "PESO REAL"]}
   tratamiento:   {tipo: operacion, etiquetas: ["TRATAMIENTO", "OPERACION DE TRATAMIENTO"]}
   fecha_entrega: {tipo: fecha, etiquetas: ["FECHA DE ENTREGA", "FECHA ENTREGA"]}
+  # Ticket: número de la báscula del vertedero, abajo junto al sello; suele no llevar
+  # etiqueta, así que en la fase 2 se leerá de la región del sello.
   numero_ticket: {tipo: ticket, etiquetas: ["TICKET", "N TICKET", "Nº TICKET", "ALBARAN"]}
   # Instalación de destino marcada con X: se resuelve con detección de casillas
   # (fase 2) sobre las opciones listadas aquí cuando se conozca el documento real.
@@ -51,10 +53,12 @@ reglas:
     nunca: [kilos_estimados]
     si_ausente: pendiente
     # Ejemplo de referencia: 8.500 kg estimados / 11.440 kg reales → 11.440
-  numero_ticket: {si_ausente: pendiente}
+  numero_ticket: {si_ausente: pendiente, nota: "Número de báscula del vertedero junto al sello: no encontrado"}
   aceptacion:
-    si_ausente: pendiente
-    nota: "Una firma o sello no implica aceptación sin regla aprobada por el usuario."
+    regla_aprobada: true          # aprobada por la empresa el 2026-12-28
+    evidencia: sello_texto
+    valor: "SI"
+    nota: "SÍ porque aparece el sello del vertedero (regla aprobada por la empresa)"
   coherencia_destino_sello: true
 
 ejemplos_referencia:

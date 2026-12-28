@@ -49,6 +49,8 @@ campos:
   cantidad_aceptada: {tipo: peso, seccion: aceptacion, etiquetas: ["CANTIDAD RECIBIDA", "CANTIDAD ACEPTADA", "CANTIDAD", "PESO", "KG"]}
   fecha_aceptacion: {tipo: fecha, seccion: aceptacion, etiquetas: ["FECHA DE ACEPTACION", "FECHA DE RECHAZO", "FECHA"]}
   aceptacion_marca: {tipo: casilla, seccion: aceptacion, opciones: ["ACEPTADO", "RECHAZADO"]}
+  fecha_entrega:   {tipo: fecha, etiquetas: ["FECHA DE ENTREGA", "FECHA ENTREGA"]}
+  sello_texto:     {tipo: sello}
   numero_ticket:   {tipo: ticket, etiquetas: ["TICKET", "N TICKET", "Nº TICKET"]}
 
 reglas:
@@ -57,9 +59,13 @@ reglas:
     nunca: [cantidad_estimada]       # el de características es orientativo
     si_ausente: pendiente
     # Ejemplo de referencia: 3.500 kg en características / 4.340 kg en aceptación → 4.340
-  numero_ticket: {si_ausente: pendiente, nota: "No se inventa si no aparece."}
+  numero_ticket: {si_ausente: pendiente, nota: "Número de báscula del vertedero junto al sello: no encontrado"}
   tratamiento: {si_ausente: pendiente, nota: "Solo se completa con regla autorizada y verificada."}
-  aceptacion: {si_ausente: pendiente}
+  aceptacion:
+    regla_aprobada: true          # aprobada por la empresa el 2026-12-28
+    evidencia: sello_texto
+    valor: "SI"
+    nota: "SÍ porque aparece el sello del vertedero (regla aprobada por la empresa)"
 
 ejemplos_referencia:
   - {descripcion: "Documento de ejemplo de la especificación", cantidad_estimada_kg: 3500, cantidad_aceptada_kg: 4340, cantidad_recibida_kg: 4340}

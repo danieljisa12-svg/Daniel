@@ -35,15 +35,16 @@ Reglas de escritura derivadas:
   XLSX se usará openpyxl (limitación conocida: puede descartar gráficos o imágenes
   incrustadas; el inspector lo comprobará antes de habilitar XLSX).
 
-### Hipótesis sobre columnas
+### Hipótesis sobre columnas (estado tras las respuestas del 2026-12-28)
 
-- **H1** – Bloques de entidades: G–K = productor/origen; L–P = gestor/instalación de
-  destino; Q–T = transportista (sin dirección). Se deduce del orden y de que Q–T no
-  tiene dirección. **Confirmar con registros existentes.**
-- **H2** – Unidad de V (CANTIDAD RECIBIDA): kg o t. **Confirmar.**
-- **H3** – Formato de C, W, X: fecha real de hoja de cálculo o texto. **Confirmar.**
-- **H4** – A (NUMERO): correlativo. El inspector informa si los existentes son enteros
-  correlativos; la regla final la decide el usuario.
+- **H1** – Bloques: G–J = origen del traslado (productor) **confirmado**; K =
+  inscripción de Hermanos Jiménez (fija, falta el número); L–O = planta de destino;
+  P = «P03/P04» (fija) **confirmado**; Q–T vacías, porque el transportista no se
+  registra (pendiente de comprobar con PRUEBA.ods).
+- **H2** – V en **kg** **confirmado**.
+- **H3** – C = fecha de traslado y W = fecha de entrega **confirmado**; X pendiente.
+  El tipo de celda (fecha o texto) se verá en PRUEBA.ods.
+- **H4** – A es un correlativo que asigna la aplicación **confirmado**.
 
 ## 3. Formato 1 – Documento Identificativo y Carta de Porte (Hermanos Jiménez)
 
@@ -55,8 +56,8 @@ Definición: `config/formatos/hj_carta_porte.yaml` (estado **borrador**).
 | Cantidad recibida (V) | **Kilos reales**. Nunca kilos estimados, ni siquiera como sustituto: si faltan los reales, V queda pendiente. Ejemplo: 8.500 estimados / 11.440 reales → **11.440 kg**. La diferencia se anota para revisión. |
 | Instalación de destino | Opción marcada con X → detección de casillas (fase 2) sobre las opciones reales del impreso (pendientes de ver). |
 | Sello inferior | Texto del sello por OCR de la región (fase 2); se usa para comprobar la coherencia con el destino marcado. |
-| Aceptación (Y) | **Nunca se deduce** de firma o sello sin regla aprobada por el usuario. Queda pendiente. |
-| Ticket (B) | Solo si aparece en el documento (posible en el sello). Nunca inventado. |
+| Aceptación (Y) | Regla aprobada por la empresa: **«SI» cuando aparece el sello del vertedero**. Sin sello detectado queda pendiente. Una firma sola no cuenta. |
+| Ticket (B) | Número de la báscula del vertedero, abajo junto al sello. Nunca inventado. |
 
 ## 4. Formato 2 – Documento de Identificación de Residuos RECYTRACK
 
@@ -86,8 +87,8 @@ según la sección en la que aparecen.
 6. NIF/CIF/NIE con dígito de control; NIMA de 10 dígitos con provincia 01–52; LER
    normalizado «17 01 07», con aviso si el asterisco de peligrosidad no cuadra con el
    catálogo.
-7. La descripción interna de la columna F **no** se toma del catálogo LER: se usará una
-   tabla de equivalencias configurada con la empresa.
+7. La columna F copia la descripción tal como aparece en el DI (confirmado por la
+   empresa); no se toma del catálogo LER.
 
 ## 6. Cómo completar el análisis con los archivos reales
 

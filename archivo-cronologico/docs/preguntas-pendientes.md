@@ -1,19 +1,27 @@
-# Decisiones pendientes con Hermanos Jiménez
+# Decisiones con Hermanos Jiménez
 
-Estas reglas no pueden deducirse de la especificación. Mientras no se respondan, los
-campos afectados quedan **pendientes de revisión** y no se completan automáticamente.
+## Respuestas recibidas (2026-12-28)
 
-| # | Columna / tema | Pregunta |
-|---|---|---|
-| 1 | A – NUMERO | ¿Es un correlativo? ¿Se reinicia cada año? ¿Lo asigna la aplicación al registrar el lote? |
-| 2 | B – NUMERO TICKET | ¿De dónde sale (sello de báscula, albarán del vertedero)? ¿Qué formato tiene? |
-| 3 | V – unidad | ¿La cantidad se registra en kg o en t? ¿Con decimales? |
-| 4 | C, W, X – fechas | ¿C es la fecha de traslado? ¿Formato de fecha o texto? |
-| 5 | F – descripción LER | Lista de descripciones internas que usa la empresa para cada código/producto. |
-| 6 | K, P, T – inscripciones | ¿Qué número de inscripción va en cada bloque? ¿Existe un listado verificado? |
-| 7 | G–T – bloques | Confirmar que G–K es productor, L–P destino y Q–T transportista (hipótesis H1). |
-| 8 | Y – aceptación | ¿Qué evidencia permite marcar SÍ (sello del vertedero, peso en aceptación, firma)? |
-| 9 | U – tratamiento | ¿Hay un tratamiento fijo por instalación de destino que podamos aplicar como regla autorizada? |
-| 10 | Formato 1 | Lista de instalaciones de destino impresas con casilla en el documento. |
-| 11 | Duplicados | Un DI con varios residuos: ¿una fila por residuo? ¿Mismo NUMERO o distinto? |
-| 12 | XLSX | ¿Se usará alguna vez el archivo en XLSX o siempre ODS? |
+| # | Tema | Respuesta de la empresa | Cómo queda en la aplicación |
+|---|---|---|---|
+| 1 | A – NUMERO | Correlativo para llevar la cuenta. | La aplicación asigna el último NUMERO + 1 al registrar cada documento. |
+| 2 | B – NUMERO TICKET | Número de la báscula del vertedero, abajo junto al sello. | Se lee de la zona del sello (fase 2). Si no aparece, queda pendiente. |
+| 3 | V – unidad | Kilogramos. | V se escribe en kg. |
+| 4 | Fechas | Arriba a la derecha va la fecha de traslado; abajo, la de entrega. | C = fecha de traslado; W = fecha de entrega. |
+| 5 | F – descripción | La misma descripción que trae el DI (p. ej. «mixto asfáltico LER 170107»). | F copia la descripción del DI tal cual; no se usa el catálogo LER. |
+| 6 | Inscripciones | El primer Nº de inscripción es el de Hermanos Jiménez; el segundo, el de la planta: «P03/P04» en todos. | K = inscripción de Hermanos Jiménez (fija); P = «P03/P04» (fija). |
+| 7 | Bloques G–T | El productor es el origen del traslado. El transportista no se registra. | G–J = origen del traslado; L–O = planta de destino; Q–T vacías. |
+| 8 | Y – aceptación | SÍ cuando aparece el sello del vertedero. | Regla aprobada: sello detectado → «SI». Sin sello → pendiente. |
+| 9 | U – tratamiento | Aparece en los DI. | Se lee del DI; si falta, queda pendiente. |
+| 10 | Destino (formato 1) | El destino es el que va marcado con X en el DI. | Se detectará la casilla marcada (fase 2). |
+| 11 | Varios residuos | Cada DI tiene un solo peso. | Una fila por DI; un DI repetido se trata como duplicado. |
+| 12 | Tipo de archivo | No lo sabe. | Se trabaja con el .ods (PRUEBA.ods). |
+
+## Lo que aún falta confirmar
+
+| # | Pregunta |
+|---|---|
+| A | ¿Cuál es el **número de inscripción de Hermanos Jiménez** que se pone en la columna K? |
+| B | ¿Qué fecha va en la columna X (FECHA DE ACEPTACIÓN/RECHAZO)? ¿Es la misma que la de entrega o la del sello del vertedero? |
+| C | ¿Q–T (NOMBRE/RAZÓN SOCIAL2, NIF2, NIMA2, Nº INSCRIPCION2) quedan siempre vacías? Se comprobará con los registros de PRUEBA.ods. |
+| D | ¿«P03/P04» se escribe exactamente así, con la barra, en todos los registros? |

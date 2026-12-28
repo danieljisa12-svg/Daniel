@@ -68,6 +68,9 @@ def parse_format(data: dict[str, Any], path: Path | None = None) -> FormatDef:
         raise FormatError(f"{path}: la regla cantidad_recibida usa un campo inexistente")
     if qty.get("usar") in qty.get("nunca", []):
         raise FormatError(f"{path}: la regla cantidad_recibida usa un campo prohibido")
+    acc = rules.get("aceptacion") or {}
+    if acc.get("regla_aprobada") and acc.get("evidencia") not in fields:
+        raise FormatError(f"{path}: la regla de aceptación usa una evidencia inexistente")
     return FormatDef(
         id=data["id"], name=data["nombre"], status=data.get("estado", "borrador"),
         required=list(det.get("obligatorias", [])), indicative=list(det.get("indicativas", [])),
