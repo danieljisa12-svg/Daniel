@@ -48,7 +48,21 @@ que ya tiene apuntadas.
 
 **Descartar** sirve para hojas que no son DI o que no se deben apuntar (se pueden recuperar).
 
-## 3. Modo prueba y modo real
+## 3. Datos guardados (el programa recuerda)
+
+Cuando corrige el CIF, el NIMA o el nombre de un cliente, el programa pregunta
+**«¿Recordar este dato?»**. Puede acortar el texto a buscar (por ejemplo dejar solo
+«CARTUJA»). Si pulsa **Recordar**, desde entonces cada DI en el que aparezca ese nombre
+llevará ese CIF puesto, y lo mismo con el NIMA de una obra por su dirección. Se aplica
+también a los DI que estén esperando revisión.
+
+- Si el escaneo dice otra cosa distinta de lo guardado, no se cambia: sale en amarillo.
+- **Herramientas → Datos guardados**: ver todo lo recordado, añadir datos a mano,
+  modificarlos o borrarlos. **Proponer desde HNOS2026** le enseña los clientes que en su
+  archivo llevan siempre el mismo CIF y las obras con siempre el mismo NIMA, y usted marca
+  cuáles guardar.
+
+## 4. Modo prueba y modo real
 
 El programa empieza en **MODO PRUEBA** (franja amarilla arriba): escribe en una copia,
 `%LOCALAPPDATA%\HJArchivo\pruebas\HNOS2026_PRUEBA.xlsx`, y no mueve los escaneos.
@@ -62,7 +76,7 @@ escriba ACTIVAR. Desde entonces se escribe en HNOS2026 y los escaneos apuntados 
 `C:\ESCANER\PROCESADOS\APUNTADOS`. Nunca se borra ningún escaneo. Se puede volver al modo prueba
 desde el mismo menú.
 
-## 4. Si algo falla
+## 5. Si algo falla
 
 - **Herramientas → Comprobar instalación**: dice si encuentra la carpeta, el archivo y el
   lector de texto.
@@ -73,6 +87,6 @@ desde el mismo menú.
 - «El archivo está abierto»: cierre HNOS2026 en Excel y vuelva a pulsar Registrar. No se
   habrá escrito nada.
 
-## 5. Privacidad
+## 6. Privacidad
 
 Todo se hace en el ordenador. Ningún documento ni dato se envía a internet.

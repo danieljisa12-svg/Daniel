@@ -96,6 +96,13 @@ sesión.
 - `archive.py`: mover originales a PROCESADOS\AAAA\MM con verificación SHA-256.
 - `tools/comprobar_instalacion.py [--crear]`.
 
+## Sesión 4 (cont.) – Datos guardados
+
+- `memory.py` + tabla `memoria` en SQLite: reglas «cuando en L/M/N aparezca X, poner en
+  L/N/O el valor Y». Solo con confirmación (pregunta tras corregir) o a mano. No se rellena
+  la dirección (M) desde el nombre: una empresa tiene muchas obras.
+- Carpeta de entrada `C:\ESCANER\PROCESADOS` (apuntados en `PROCESADOS\APUNTADOS`).
+
 ## Próximos pasos
 
 2. Más escaneos del formato 1 → ampliar `*.esperado.json` y ajustar la plantilla.
@@ -123,6 +130,13 @@ sesión.
   `packaging\construir.ps1`. Autoprueba: `ArchivoCronologico.exe --autoprueba`.
 - Atención: en Windows va Tesseract 5.5.3; la validación con los 9 DI reales se hizo con
   5.3.4 (mismos modelos de idioma). Comparar en la prueba supervisada.
+
+## Sesión 4 (cont.) – Datos guardados
+
+- `memory.py` + tabla `memoria` en SQLite: reglas «cuando en L/M/N aparezca X, poner en
+  L/N/O el valor Y». Solo con confirmación (pregunta tras corregir) o a mano. No se rellena
+  la dirección (M) desde el nombre: una empresa tiene muchas obras.
+- Carpeta de entrada `C:\ESCANER\PROCESADOS` (apuntados en `PROCESADOS\APUNTADOS`).
 
 ## Próximos pasos
 

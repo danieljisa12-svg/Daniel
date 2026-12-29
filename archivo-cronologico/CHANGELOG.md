@@ -1,5 +1,16 @@
 # Registro de cambios
 
+## [0.7.0] – 2026-12-29 – Datos guardados (memoria)
+
+### Añadido
+- Al corregir el CIF, el NIMA o el nombre, el programa pregunta si debe recordarlo.
+  Con confirmación, la próxima vez lo rellena solo (p. ej. «CARTUJA» → su CIF; dirección
+  de la obra → su NIMA) en los DI nuevos y en los que están por revisar.
+- Herramientas → Datos guardados: ver, añadir a mano, modificar y borrar; proponer desde
+  HNOS2026 clientes con CIF constante y obras con NIMA constante (el usuario elige).
+- Si el escaneo dice otra cosa distinta de lo guardado, no se sobrescribe: queda en amarillo.
+  Lo corregido a mano en un documento siempre manda. Tolera una letra mal leída (CARTUJ4).
+
 ## [0.6.1] – 2026-12-29 – Carpeta de los DI y hojas que no son DI
 
 ### Cambiado

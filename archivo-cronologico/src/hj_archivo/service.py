@@ -19,11 +19,13 @@ from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
+from . import schema
 from . import validators as v
 from .archive import ArchiveError, archive_original
 from .mapping import blocking_issues, build_row, load_mapping, row_to_cells
 from .masters import DEFAULT_PATH as REPO_MASTERS
 from .masters import load_masters
+from .memory import DEFAULT_TRIGGER, TARGETS, TRIGGERS, apply_memory, key_norm, match, same_value, suggestions
 from .models import FieldValue, Source, Status
 from .pipeline import process_file
 from .reader import sha256_file
@@ -175,6 +177,9 @@ class Service:
             self.store.scan_error(sha, str(path), msg)
             raise ServiceError(f"{path.name}: {msg}")
         rows = [build_row(d, self.cfg, masters=self.masters) for d in docs]
+        rules = self.store.rules()
+        for r in rows:
+            self.store.rule_used(apply_memory(r, rules, self._display_raw))
         ids = self.store.add_scan(sha, str(path), docs, rows)
         for i in ids:
             self._flag_duplicates(i)
@@ -277,8 +282,94 @@ class Service:
             for i in self.duplicate_issues(doc_id, rec.fila):
                 fv.flag(Status.CONTRADICTORIO, i)
             self.store.save_row(doc_id, rec.fila)
+        if letter in TRIGGERS:
+            rec = self.store.document(doc_id)
+            self.store.rule_used(apply_memory(rec.fila, self.store.rules(), self._display_raw))
+            self.store.save_row(doc_id, rec.fila)
+            fv = rec.fila[letter]
         self.store.log("corregido", f"documento {doc_id}, columna {letter}")
         return fv
+
+    # ---------------------------------------------------------- datos guardados
+    @classmethod
+    def _display_raw(cls, fv: FieldValue) -> str:
+        return cls.display(fv) or (fv.raw_text or "")
+
+    def validate_rule(self, disparador: str, clave: str, columna: str, valor: str) -> str:
+        """Comprueba la regla y devuelve el valor normalizado. Lanza ValueError si no vale."""
+        if disparador not in TRIGGERS:
+            raise ValueError("Columna de búsqueda no válida")
+        if columna not in TARGETS or columna == disparador:
+            raise ValueError("Columna a rellenar no válida")
+        if len(key_norm(clave)) < 3:
+            raise ValueError("El texto a buscar es demasiado corto (mínimo 3 letras)")
+        if disparador == "N":
+            c = v.validate_nif(clave)
+            if not c.ok:
+                raise ValueError(f"El CIF a buscar no es válido: {c.message}")
+        if columna == "O":
+            s = re.sub(r"\s", "", valor or "")
+            if not re.fullmatch(r"\d{10}", s):
+                raise ValueError("El NIMA debe tener 10 cifras")
+            return s
+        val = self._parse(columna, valor)
+        if val in (None, ""):
+            raise ValueError("Falta el valor a poner")
+        return str(val)
+
+    def remember(self, disparador: str, clave: str, columna: str, valor: str, origen: str = "usuario",
+                 rule_id: int | None = None) -> int:
+        val = self.validate_rule(disparador, clave, columna, valor)
+        rid = self.store.save_rule(disparador, clave.strip().upper(), columna, val, origen, rule_id)
+        self.store.log("dato guardado", f"{columna} {'modificado' if rule_id else 'guardado'} ({origen})")
+        self.last_reapplied = self.reapply_memory()
+        return rid
+
+    def forget(self, rule_id: int) -> None:
+        self.store.delete_rule(rule_id)
+        self.store.log("dato guardado", "borrado")
+
+    def reapply_memory(self) -> int:
+        """Aplica los datos guardados a los documentos por revisar. Devuelve cuántos cambian."""
+        rules = self.store.rules()
+        n = 0
+        for d in self.store.documents(("pendiente",)):
+            before = {k: (f.value, f.status) for k, f in d.fila.items()}
+            used = apply_memory(d.fila, rules, self._display_raw)
+            if {k: (f.value, f.status) for k, f in d.fila.items()} != before:
+                self.store.save_row(d.id, d.fila)
+                self.store.rule_used(used)
+                n += 1
+        return n
+
+    def memory_proposal(self, rec: DocRecord, letter: str) -> dict | None:
+        """Tras corregir ``letter``: propuesta de regla para preguntar «¿lo recuerdo?», o None
+        si no procede (columna que no se recuerda, ya guardado, falta el texto a buscar)."""
+        if letter not in TARGETS:
+            return None
+        val = self.display(rec.fila.get(letter))
+        trig = DEFAULT_TRIGGER[letter]
+        clave = self.display(rec.fila.get(trig))
+        if not val or not clave:
+            return None
+        for r in self.store.rules():
+            if r.columna == letter and match(r, clave) == 1.0 and same_value(letter, r.valor, val):
+                return None
+        return {"disparador": trig, "clave": clave, "columna": letter, "valor": val}
+
+    def sheet_suggestions(self) -> list[dict]:
+        """Propuestas leídas del archivo cronológico real (solo lectura)."""
+        from .spreadsheet.inspect import read_ods, read_xlsx
+        path = self.real_file()
+        sheets = read_ods(path) if path.suffix.lower() == ".ods" else read_xlsx(path)[0]
+        sheet = next(x for x in sheets if x.name == schema.SHEET_NAME)
+        rows = []
+        for r in sheet.rows[schema.FIRST_DATA_ROW - 1:]:
+            get = {c: (r[i].value if i < len(r) and r[i].value not in (None, "") else None)
+                   for c, i in (("L", 11), ("M", 12), ("N", 13), ("O", 14))}
+            if any(get.values()):
+                rows.append(get)
+        return suggestions(rows, self.store.rules())
 
     def _parse(self, letter: str, text: str):
         t = (text or "").strip()

@@ -45,6 +45,20 @@ CREATE TABLE IF NOT EXISTS documentos (
     actualizado TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS documentos_di ON documentos(di);
+CREATE TABLE IF NOT EXISTS memoria (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    disparador  TEXT NOT NULL,              -- columna donde se busca (L, M, N)
+    clave       TEXT NOT NULL,              -- texto a buscar (p. ej. CARTUJA)
+    clave_norm  TEXT NOT NULL,
+    columna     TEXT NOT NULL,              -- columna que se rellena
+    valor       TEXT NOT NULL,
+    origen      TEXT NOT NULL,              -- usuario | corrección | archivo cronológico
+    creado      TEXT NOT NULL,
+    actualizado TEXT NOT NULL,
+    usos        INTEGER NOT NULL DEFAULT 0,
+    ultimo_uso  TEXT,
+    UNIQUE (disparador, clave_norm, columna)
+);
 CREATE TABLE IF NOT EXISTS actividad (
     id      INTEGER PRIMARY KEY AUTOINCREMENT,
     fecha   TEXT NOT NULL,
@@ -144,6 +158,43 @@ class Store:
 
     def activity(self, limit: int = 200) -> list[sqlite3.Row]:
         return self.db.execute("SELECT * FROM actividad ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+
+    # ---------------------------------------------------------- datos guardados
+    def rules(self) -> list:
+        from .memory import Rule
+        return [Rule(r["id"], r["disparador"], r["clave"], r["columna"], r["valor"], r["origen"], r["usos"],
+                     r["ultimo_uso"], r["creado"])
+                for r in self.db.execute("SELECT * FROM memoria ORDER BY columna, clave").fetchall()]
+
+    def save_rule(self, disparador: str, clave: str, columna: str, valor: str, origen: str,
+                  rule_id: int | None = None) -> int:
+        from .memory import key_norm
+        now = _now()
+        kn = key_norm(clave)
+        if rule_id is not None:
+            self.db.execute("UPDATE memoria SET disparador=?, clave=?, clave_norm=?, columna=?, valor=?, actualizado=? "
+                            "WHERE id=?", (disparador, clave, kn, columna, valor, now, rule_id))
+            self.db.commit()
+            return rule_id
+        cur = self.db.execute(
+            "INSERT INTO memoria(disparador, clave, clave_norm, columna, valor, origen, creado, actualizado) "
+            "VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(disparador, clave_norm, columna) DO UPDATE SET "
+            "clave=excluded.clave, valor=excluded.valor, origen=excluded.origen, actualizado=excluded.actualizado",
+            (disparador, clave, kn, columna, valor, origen, now, now))
+        self.db.commit()
+        return cur.lastrowid or self.db.execute(
+            "SELECT id FROM memoria WHERE disparador=? AND clave_norm=? AND columna=?", (disparador, kn, columna)
+        ).fetchone()["id"]
+
+    def delete_rule(self, rule_id: int) -> None:
+        self.db.execute("DELETE FROM memoria WHERE id=?", (rule_id,))
+        self.db.commit()
+
+    def rule_used(self, ids: list[int]) -> None:
+        now = _now()
+        for i in ids:
+            self.db.execute("UPDATE memoria SET usos=usos+1, ultimo_uso=? WHERE id=?", (now, i))
+        self.db.commit()
 
     # ---------------------------------------------------------- escaneos
     def scan_known(self, sha: str) -> bool:

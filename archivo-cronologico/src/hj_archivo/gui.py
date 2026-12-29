@@ -12,12 +12,13 @@ from pathlib import Path
 
 from PySide6.QtCore import QObject, QRunnable, Qt, QThreadPool, QTimer, Signal
 from PySide6.QtGui import QAction, QBrush, QColor, QFont, QImage, QKeySequence, QPixmap
-from PySide6.QtWidgets import (QAbstractItemView, QApplication, QComboBox, QDialog, QDialogButtonBox, QHBoxLayout,
-                               QHeaderView, QInputDialog, QLabel, QListWidget, QListWidgetItem, QMainWindow,
+from PySide6.QtWidgets import (QAbstractItemView, QApplication, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout,
+                               QHeaderView, QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMainWindow,
                                QMessageBox, QPlainTextEdit, QPushButton, QScrollArea, QSplitter, QTableWidget,
                                QTableWidgetItem, QVBoxLayout, QWidget)
 
 from . import __version__, schema
+from .memory import TARGETS, TRIGGERS
 from .models import Source, Status
 from .reader import sha256_file
 from .service import Service, ServiceError
@@ -257,7 +258,7 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(central)
 
         m = self.menuBar().addMenu("Herramientas")
-        for txt, fn in (("Comprobar instalación", self.show_check), ("Actividad", self.show_activity),
+        for txt, fn in (("Datos guardados…", self.show_memory), ("Comprobar instalación", self.show_check), ("Actividad", self.show_activity),
                         ("Escaneos con error…", self.show_errors), ("Reiniciar copia de prueba…", self.reset_test),
                         ("Activar escritura en el archivo REAL…", self.toggle_real)):
             a = QAction(txt, self)
@@ -454,6 +455,15 @@ class MainWindow(QMainWindow):
                 self.statusBar().showMessage("Corregido: el documento vuelve a «Por revisar» para confirmarlo", 6000)
         except (ValueError, ServiceError) as e:
             QMessageBox.warning(self, "Valor no válido", f"Columna {letter}: {e}")
+            self.reload_list(keep=True)
+            return
+        prop = self.svc.memory_proposal(self.svc.store.document(self.current.id), letter)
+        if prop:
+            dlg = RuleDialog(self, self.svc, prop, question=True)
+            if dlg.exec() == QDialog.Accepted:
+                n = getattr(self.svc, "last_reapplied", 0)
+                self.statusBar().showMessage(f"Dato guardado. Rellenado también en {n} documento(s) más por revisar."
+                                             if n else "Dato guardado para la próxima vez.", 8000)
         self.reload_list(keep=True)
 
     def _update_buttons(self):
@@ -553,6 +563,10 @@ class MainWindow(QMainWindow):
         self.reload_list(keep=True)
 
     # -------------------------------------------------- herramientas
+    def show_memory(self):
+        MemoryDialog(self, self.svc).exec()
+        self.reload_list(keep=True)
+
     def show_check(self):
         problems, info = check_installation(self.svc.s, create=True)
         txt = ("PROBLEMAS:\n" + "\n".join(f"✖ {p}" for p in problems) + "\n\n" if problems else "Todo correcto.\n\n")
@@ -617,6 +631,181 @@ class MainWindow(QMainWindow):
         if self.watcher:
             self.watcher.stop()
         super().closeEvent(e)
+
+
+# ------------------------------------------------------------------ datos guardados
+class RuleDialog(QDialog):
+    """Guardar o modificar un dato: «cuando en [columna] aparezca [texto], poner en [columna] [valor]»."""
+
+    def __init__(self, parent, svc: Service, data: dict, question=False, rule_id=None):
+        super().__init__(parent)
+        self.svc, self.rule_id = svc, rule_id
+        self.setWindowTitle("¿Recordar este dato?" if question else "Dato guardado")
+        self.resize(620, 0)
+        self.trig = QComboBox()
+        for k, t in TRIGGERS.items():
+            self.trig.addItem(t, k)
+        self.trig.setCurrentIndex(list(TRIGGERS).index(data.get("disparador", "L")))
+        self.key = QLineEdit(data.get("clave", ""))
+        self.target = QComboBox()
+        for k, t in TARGETS.items():
+            self.target.addItem(t, k)
+        self.target.setCurrentIndex(list(TARGETS).index(data.get("columna", "N")))
+        self.value = QLineEdit(data.get("valor", ""))
+        form = QFormLayout()
+        form.addRow("Cuando en", self.trig)
+        form.addRow("aparezca el texto", self.key)
+        form.addRow("poner en", self.target)
+        form.addRow("el valor", self.value)
+        intro = QLabel(
+            ("Acaba de corregir este dato. ¿Quiere que el programa lo rellene solo la próxima vez?\n\n"
+             if question else "")
+            + "Puede acortar el texto a buscar (por ejemplo, dejar solo «CARTUJA»): basta con que aparezca "
+              "dentro del nombre o la dirección. Si el escaneo dice otra cosa, se marcará en amarillo para que "
+              "usted decida.")
+        intro.setWordWrap(True)
+        bb = QDialogButtonBox()
+        bb.addButton("Recordar" if question else "Guardar", QDialogButtonBox.AcceptRole)
+        bb.addButton("Solo esta vez" if question else "Cancelar", QDialogButtonBox.RejectRole)
+        bb.accepted.connect(self._save)
+        bb.rejected.connect(self.reject)
+        lay = QVBoxLayout(self)
+        lay.addWidget(intro)
+        lay.addLayout(form)
+        lay.addWidget(bb)
+
+    def _save(self):
+        try:
+            self.svc.remember(self.trig.currentData(), self.key.text(), self.target.currentData(), self.value.text(),
+                              origen="corrección" if self.windowTitle().startswith("¿") else "usuario",
+                              rule_id=self.rule_id)
+        except ValueError as e:
+            QMessageBox.warning(self, "No se puede guardar", str(e))
+            return
+        self.accept()
+
+
+class MemoryDialog(QDialog):
+    """Lista de datos guardados: añadir, modificar, borrar y proponer desde el archivo cronológico."""
+
+    COLS = ["Cuando en", "aparece", "poner en", "valor", "origen", "veces usado", "último uso"]
+
+    def __init__(self, parent, svc: Service):
+        super().__init__(parent)
+        self.svc = svc
+        self.setWindowTitle("Datos guardados")
+        self.resize(1100, 600)
+        info = QLabel("Datos que el programa rellena solo cuando los reconoce en un DI. Se guardan en este "
+                      "ordenador y no se envían a ningún sitio.")
+        info.setWordWrap(True)
+        self.table = QTableWidget(0, len(self.COLS))
+        self.table.setHorizontalHeaderLabels(self.COLS)
+        self.table.verticalHeader().setVisible(False)
+        self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
+        self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
+        self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
+        self.table.doubleClicked.connect(self.edit)
+        bar = QHBoxLayout()
+        for txt, fn in (("Añadir…", self.add), ("Modificar…", self.edit), ("Borrar", self.delete),
+                        ("Proponer desde HNOS2026…", self.propose)):
+            b = QPushButton(txt)
+            b.clicked.connect(fn)
+            bar.addWidget(b)
+        bar.addStretch(1)
+        close = QPushButton("Cerrar")
+        close.clicked.connect(self.accept)
+        bar.addWidget(close)
+        lay = QVBoxLayout(self)
+        lay.addWidget(info)
+        lay.addWidget(self.table, 1)
+        lay.addLayout(bar)
+        self.load()
+
+    def load(self):
+        self.rules = self.svc.store.rules()
+        self.table.setRowCount(len(self.rules))
+        for i, r in enumerate(self.rules):
+            vals = [TRIGGERS.get(r.disparador, r.disparador), r.clave, TARGETS.get(r.columna, r.columna), r.valor,
+                    r.origen, str(r.usos), (r.ultimo_uso or "").replace("T", " ")[:16]]
+            for j, v in enumerate(vals):
+                self.table.setItem(i, j, QTableWidgetItem(v))
+
+    def _selected(self):
+        row = self.table.currentRow()
+        return self.rules[row] if 0 <= row < len(self.rules) else None
+
+    def add(self):
+        if RuleDialog(self, self.svc, {"disparador": "L", "columna": "N"}).exec() == QDialog.Accepted:
+            self.load()
+
+    def edit(self, *_):
+        r = self._selected()
+        if r and RuleDialog(self, self.svc, {"disparador": r.disparador, "clave": r.clave, "columna": r.columna,
+                                             "valor": r.valor}, rule_id=r.id).exec() == QDialog.Accepted:
+            self.load()
+
+    def delete(self):
+        r = self._selected()
+        if r and QMessageBox.question(self, "Borrar", f"¿Borrar el dato guardado {r.describe()} → {r.valor}?\n\n"
+                                      "Lo ya rellenado en documentos no cambia.") == QMessageBox.Yes:
+            self.svc.forget(r.id)
+            self.load()
+
+    def propose(self):
+        try:
+            props = self.svc.sheet_suggestions()
+        except Exception as e:  # noqa: BLE001
+            QMessageBox.warning(self, "Proponer", f"No se puede leer el archivo cronológico: {e}")
+            return
+        if not props:
+            QMessageBox.information(self, "Proponer", "No hay propuestas nuevas: o ya están guardadas o en el "
+                                    "archivo cronológico no se repiten con el mismo valor.")
+            return
+        d = QDialog(self)
+        d.setWindowTitle("Propuestas desde HNOS2026")
+        d.resize(1000, 600)
+        lab = QLabel(f"Clientes que en HNOS2026 llevan siempre el mismo CIF y obras que llevan siempre el mismo "
+                     f"NIMA ({len(props)}). Marque los que quiera guardar.")
+        lab.setWordWrap(True)
+        t = QTableWidget(len(props), 5)
+        t.setHorizontalHeaderLabels(["Guardar", "Cuando en", "aparece", "poner en", "valor (veces en la hoja)"])
+        t.verticalHeader().setVisible(False)
+        t.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
+        t.horizontalHeader().setSectionResizeMode(2, QHeaderView.Stretch)
+        for i, p in enumerate(props):
+            chk = QTableWidgetItem()
+            chk.setFlags(Qt.ItemIsUserCheckable | Qt.ItemIsEnabled)
+            chk.setCheckState(Qt.Unchecked)
+            t.setItem(i, 0, chk)
+            for j, v in enumerate([TRIGGERS[p["disparador"]], p["clave"], TARGETS[p["columna"]],
+                                   f"{p['valor']}  ({p['filas']})"], 1):
+                it = QTableWidgetItem(v)
+                it.setFlags(Qt.ItemIsEnabled)
+                t.setItem(i, j, it)
+        bb = QDialogButtonBox()
+        bb.addButton("Guardar los marcados", QDialogButtonBox.AcceptRole)
+        bb.addButton("Cancelar", QDialogButtonBox.RejectRole)
+        bb.accepted.connect(d.accept)
+        bb.rejected.connect(d.reject)
+        lay = QVBoxLayout(d)
+        lay.addWidget(lab)
+        lay.addWidget(t, 1)
+        lay.addWidget(bb)
+        if d.exec() != QDialog.Accepted:
+            return
+        saved, errors = 0, []
+        for i, p in enumerate(props):
+            if t.item(i, 0).checkState() == Qt.Checked:
+                try:
+                    self.svc.remember(p["disparador"], p["clave"], p["columna"], p["valor"],
+                                      origen="archivo cronológico")
+                    saved += 1
+                except ValueError as e:
+                    errors.append(f"{p['clave']}: {e}")
+        self.load()
+        QMessageBox.information(self, "Propuestas", f"Guardados: {saved}"
+                                + ("\n\nNo guardados:\n" + "\n".join(errors) if errors else ""))
 
 
 # ------------------------------------------------------------------ utilidades

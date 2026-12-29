@@ -1,6 +1,6 @@
 [project]
 name = "hj-archivo"
-version = "0.6.1"
+version = "0.7.0"
 description = "Hermanos Jiménez 2004 S.L. – Automatización del archivo cronológico de residuos"
 requires-python = ">=3.11"
 dependencies = [
