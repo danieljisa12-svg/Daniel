@@ -37,11 +37,12 @@ MASTERS = {
 def test_fila_formato1(fmts, hj_text):
     doc = _doc(hj_text, fmts["hj_carta_porte"])
     row = build_row(doc, load_mapping(), masters=MASTERS)
-    assert row["A"].status == Status.PENDIENTE                    # NUMERO sin definir
+    assert row["A"].value is None and "registrar" in row["A"].notes[-1]   # se numera al escribir
     assert row["C"].value.isoformat() == "2026-11-14"
     assert row["D"].value == "DI280001234520260000123"            # prefijo «DI» como en el archivo
     assert row["E"].value == "170107"                             # sin espacios, como en el archivo
-    assert row["F"].value == "MEZCLA DE HORMIGÓN" and row["F"].source == Source.DATABASE
+    assert row["F"].value == doc.fields["descripcion_residuo"].value.upper()   # tal como viene en el DI
+    assert row["T"].value == "G04/G05"
     assert [row[c].value for c in "GHIJK"] == ["CUBAS HERMANOS JIMENEZ", "C/SERRANO FERNANDEZ Nº10",
                                                "B92579093", "2990000460", "A02"]
     assert row["I"].status == Status.CONTRADICTORIO               # el DI de ejemplo trae otro CIF de operador
@@ -57,7 +58,7 @@ def test_planta_habilitada_y_no_habilitada(fmts, hj_text):
     doc.fields["destino_nif"] = FieldValue("B92198522", "CIF: B92198522", 0.9, Source.OCR, status=Status.OK)
     row = build_row(doc, load_mapping(), masters=MASTERS)
     assert [row[c].value for c in "QRST"] == ["ARECOSUR", "B-92198522", "2990000273", "G04/G05"]
-    assert all(row[c].source == Source.DATABASE and row[c].status == Status.OK for c in "QRST")
+    assert all(row[c].source == Source.DATABASE and row[c].status == Status.OK for c in "QRS")
     # Planta conocida pero aún no habilitada: se bloquea con aviso claro.
     doc.fields["destino_nif"] = FieldValue("A93746584", "CIF: A93746584", 0.9, Source.OCR, status=Status.OK)
     row = build_row(doc, load_mapping(), masters=MASTERS)

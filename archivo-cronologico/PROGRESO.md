@@ -18,9 +18,8 @@ sesión.
 
 ## Bloqueos
 
-1. Preguntas abiertas en `docs/preguntas-pendientes.md`: NUMERO (A), formato del DI (21 vs 22
-   cifras), descripción F, «G04/G05» en T y notas sueltas de la columna A.
-2. Solo hay 1 documento real: hacen falta más escaneos para dar la plantilla por estable.
+1. Pendiente: peso corregido a mano del DI 14696, notas sueltas de la columna A.
+2. Más DI de ARECOSUR con otros residuos y clientes para afianzar la lectura.
 
 ## Hecho en la sesión 1 (2026-11-25)
 
@@ -76,9 +75,13 @@ sesión.
 - `config/plantas.yaml` + `plants.py`: solo ARECOSUR activa (petición de la empresa).
 - 69 pruebas; 4 DI reales leídos correctamente.
 
+## Sesión 3 (cont.) – Respuestas de la empresa
+
+- A = correlativo asignado al escribir (`next_numero`); D tal como viene (21 o 22 cifras);
+  F = descripción del DI; T = «G04/G05» fijo. 71 pruebas.
+
 ## Próximos pasos
 
-1. Respuestas pendientes → ajustar A, D, F, T.
 2. Más escaneos del formato 1 → ampliar `*.esperado.json` y ajustar la plantilla.
 3. Fase 3: esquema SQLite, maestro de instalaciones (corrige nombres como «Ecológicas»),
    duplicados por DI + QR + huella del archivo.

@@ -1,7 +1,8 @@
-# Plantas de destino (instalaciones de reciclaje) y cómo se apuntan en Q–T.
+# Plantas de destino (instalaciones de reciclaje) y cómo se apuntan en Q–S.
+# (La columna T es siempre «G04/G05»: está en columnas.yaml.)
 #
 # Solo se registran DI cuya planta está «activa: true». Para habilitar otra planta:
-# completar sus columnas Q–T tal como se escriben en el archivo cronológico y poner
+# completar sus columnas Q–S tal como se escriben en el archivo cronológico y poner
 # «activa: true». La planta se reconoce en el DI por CIF, NIMA, nombre, dominio del
 # correo o texto del sello (basta con uno; si dos datos apuntan a plantas distintas,
 # el registro queda bloqueado para revisión).
@@ -11,7 +12,7 @@
 plantas:
   - id: arecosur
     activa: true
-    columnas: {Q: "ARECOSUR", R: "B-92198522", S: "2990000273", T: "G04/G05"}
+    columnas: {Q: "ARECOSUR", R: "B-92198522", S: "2990000273"}
     reconocer:
       nif: "B92198522"
       nima: "2990000273"
@@ -21,7 +22,7 @@ plantas:
   # Pendientes de habilitar (la empresa empieza con una sola planta).
   - id: limpieza_malaga
     activa: false
-    columnas: {Q: "LIMPIEZA DE MALAGA", R: "A93746584", S: "2900001971", T: "G04/G05"}
+    columnas: {Q: "LIMPIEZA DE MALAGA", R: "A93746584", S: "2900001971"}
     reconocer:
       nif: "A93746584"
       nima: "2900001971"
@@ -30,8 +31,8 @@ plantas:
 
   - id: demoliciones_ft
     activa: false
-    # Sin registros en el archivo cronológico: falta saber cómo se apunta en Q–T.
-    columnas: {Q: null, R: null, S: null, T: null}
+    # Sin registros en el archivo cronológico: falta saber cómo se apunta en Q–S.
+    columnas: {Q: null, R: null, S: null}
     reconocer:
       nombres: ["Demoliciones FT"]
       dominio_correo: "franciscoternero.es"

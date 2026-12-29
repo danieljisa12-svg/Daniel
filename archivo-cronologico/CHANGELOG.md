@@ -1,5 +1,13 @@
 # Registro de cambios
 
+## [0.4.1] – 2026-12-29 – Respuestas de la empresa
+
+### Cambiado
+- Columna A: número correlativo asignado al registrar.
+- Columna D: DI tal como viene (21 o 22 cifras), sin aviso.
+- Columna F: descripción tal como viene en el DI.
+- Columna T: siempre «G04/G05».
+
 ## [0.4.0] – 2026-12-29 – Una planta habilitada y lectura más fiable
 
 ### Añadido

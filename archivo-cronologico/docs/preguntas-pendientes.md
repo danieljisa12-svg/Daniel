@@ -52,14 +52,19 @@ La empresa empieza con **una planta: ARECOSUR** (Áridos Ecológicos del Sur). E
 pero desactivadas. Un DI de una planta no activada se detiene con el aviso «planta aún no
 habilitada».
 
+## Respuestas del 2026-12-29
+
+| Tema | Respuesta | Cómo queda |
+|---|---|---|
+| Columna A | Numeración para ir contando | Se asigna al registrar: continúa desde el mayor número de A o, si no hay, desde el nº de registros (con las 2 filas actuales empieza en 3) |
+| DI de 21 cifras | Es antiguo; los nuevos son más largos (22) | D = «DI» + el número tal como viene, de 21 o 22 cifras, sin aviso |
+| Columna F | Tal como viene en el DI | F = descripción del residuo leída del DI (en mayúsculas) |
+| Columna T | Siempre «G04/G05» | Valor fijo |
+
 ## Lo que aún falta confirmar
 
 | # | Pregunta |
 |---|---|
-| A | Columna A (NUMERO): está vacía en los dos registros. ¿Se deja vacía o se numera? ¿Desde qué número? |
-| B | El DI impreso tiene 21 cifras (299000046020260015615) y los del archivo «DI» + 22. ¿Cómo se apunta? |
-| C | Columna F: el archivo usa una descripción propia por código (200307 → VOLUMINOSO), no la del DI. ¿Se usa la ya registrada para ese código y, si el código es nuevo, la del DI? |
-| D | Columna T: «G04/G05» en las dos plantas. ¿Es igual para todas las plantas? |
-| F | DI 14696 (16/10/2026): en KG REALES pone «1,00» impreso y «-400» a mano. ¿Cuál es el peso real: 400 kg? ¿Es habitual corregir a mano? (El programa no lo decide: lo deja para revisar.) |
-| G | Demoliciones FT: cuando se habilite, ¿cómo se apunta en Q–T? |
-| E | Columna A, filas 2294–5349: hay notas sueltas de otros años. ¿Se pueden borrar? Al llegar a esa fila el programa se detiene para no sobrescribirlas. |
+| 1 | DI 14696 (16/10/2026): en KG REALES pone «1,00» impreso y «-400» a mano. ¿El peso real es 400 kg? (El programa no lo decide: lo deja para revisar.) |
+| 2 | Demoliciones FT: cuando se habilite, ¿cómo se apunta en Q–S? |
+| 3 | Notas sueltas de la columna A (filas 2294–5349): ¿se pueden borrar? Al llegar a esa fila el programa se detiene para no sobrescribirlas. |

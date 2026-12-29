@@ -151,3 +151,20 @@ def test_archivo_real_en_copia(tmp_path):
     assert [c.style for c in r8[:26]] == [c.style for c in read_ods(REF)[0].rows[7][:26]]  # formato conservado
     assert r8[3].value == "DI299000046020260015615" and r7[3].value == "DI2990000460202600005152"
     assert sha256_file(REF) == h
+
+
+def test_numeracion_correlativa_columna_a(ods, tmp_path):
+    bk, jr = _paths(tmp_path)
+    assert w.next_numero(ods) == 3                       # 2 registros sin número → sigue el 3
+    append_rows(ods, [_new("DI333"), _new("DI444")], bk, jr)
+    sheet = read_ods(ods)[0]
+    assert [sheet.rows[7][0].value, sheet.rows[8][0].value] == ["3", "4"]
+    assert sheet.rows[7][0].value_type == "float"
+    assert w.next_numero(ods) == 5
+
+
+def test_numeracion_continua_desde_el_mayor(tmp_path):
+    r = _existing("DI1")
+    r[0] = ("40", "float")
+    ods = build_ods(tmp_path / "n.ods", schema.EXPECTED_HEADERS, [r])
+    assert w.next_numero(ods) == 41

@@ -61,7 +61,7 @@ _DATE_SPACED = re.compile(r"(\d ?\d?)\s*[-/.]\s*(\d ?\d?)\s*[-/.]\s*(\d ?\d ?\d 
 
 def _field_value(fd: FieldDef, zone_text: str, conf: float, page: int, catalogs: dict | None) -> FieldValue:
     raw_value = _strip_label(fd, zone_text.replace("\n", " "))
-    raw_value = raw_value.strip().rstrip(" |'\"`´").strip()
+    raw_value = raw_value.strip().rstrip(" |'\"`´!¡").strip()
     notes: list[str] = []
     if raw_value.strip(" -–.") == "":
         # El formulario indica «-» (o deja la celda en blanco): no hay dato.

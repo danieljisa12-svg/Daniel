@@ -27,15 +27,12 @@ unidad_cantidad: kg
 mayusculas: true          # los registros existentes están en MAYÚSCULAS
 
 columnas:
-  A: {pendiente: true, tipo: numero,
-      nota: "NUMERO: en PRUEBA.ods está vacío en los registros; confirmar desde qué número se cuenta"}
+  A: {correlativo: true, tipo: numero}   # numeración para ir contando; se asigna al registrar
   B: {campo: numero_ticket, tipo: numero}
   C: {campo: fecha_traslado, tipo: fecha}
-  D: {campo: di, prefijo: "DI", confirmado: false,
-      nota: "En el archivo: «DI» + 22 cifras; el DI impreso tiene 21. Confirmar con la empresa"}
+  D: {campo: di, prefijo: "DI"}   # tal como viene (los DI nuevos tienen 22 cifras, los antiguos 21)
   E: {campo: codigo_ler, formato: ler_compacto, tipo: numero}
-  F: {equivalencia: {tabla: ler_descripciones, clave: codigo_ler}, respaldo: descripcion_residuo,
-      nota: "En el archivo, F lleva una descripción propia por código (p. ej. 200307 → VOLUMINOSO)"}
+  F: {campo: descripcion_residuo}   # la descripción tal como viene en el DI
   # OPERADOR: siempre Hermanos Jiménez (se comprueba con el CIF del operador del DI)
   G: {constante: "CUBAS HERMANOS JIMENEZ"}
   H: {constante: "C/SERRANO FERNANDEZ Nº10"}
@@ -53,7 +50,7 @@ columnas:
   Q: {planta: Q}
   R: {planta: R}
   S: {planta: S, tipo: numero}
-  T: {planta: T}
+  T: {constante: "G04/G05"}   # siempre G04/G05 (confirmado por la empresa)
   U: {campo: tratamiento}
   # ACEPTACIÓN
   V: {regla: cantidad_recibida, tipo: numero}

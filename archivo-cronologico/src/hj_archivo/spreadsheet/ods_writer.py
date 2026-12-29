@@ -205,6 +205,26 @@ def existing_records(path: Path) -> tuple[int, set[str]]:
     return last + 1, dis
 
 
+def next_numero(path: Path) -> int:
+    """Siguiente número correlativo de la columna A (NUMERO).
+
+    Se cuentan los registros (filas con datos en B–Z). Si alguno ya tiene número en A,
+    se continúa desde el mayor; si no, el número es la posición del registro
+    (1.º registro = 1). Las notas sueltas de A sin registro no cuentan.
+    """
+    sheet = next(s for s in read_ods(path) if s.name == schema.SHEET_NAME)
+    count, best = 0, 0
+    for n in range(schema.FIRST_DATA_ROW, len(sheet.rows) + 1):
+        r = sheet.rows[n - 1]
+        if not any((c.value not in (None, "")) or c.formula for c in r[1:26]):
+            continue
+        count += 1
+        a = r[0].value if r else None
+        if a not in (None, "") and str(a).strip().isdigit():
+            best = max(best, int(str(a).strip()))
+    return max(best, count) + 1
+
+
 def normalize_di(s: str) -> str:
     s = "".join(ch for ch in str(s).upper() if ch.isalnum())
     return s[2:] if s.startswith("DI") else s
@@ -213,8 +233,11 @@ def normalize_di(s: str) -> str:
 # ------------------------------------------------------------------ escritura
 def append_rows(path: str | Path, rows: list[dict[str, CellValue]], backup_dir: str | Path,
                 journal: str | Path, sources: list[dict] | None = None,
-                expected_sha: str | None = None) -> WriteResult:
+                expected_sha: str | None = None, numerar: bool = True) -> WriteResult:
     """Añade ``rows`` (columna → CellValue) tras el último registro.
+
+    ``numerar``: asigna el número correlativo de la columna A en el momento de
+    escribir (calculado sobre el archivo tal como está ahora).
 
     ``expected_sha``: si se indica, la huella actual del archivo debe coincidir (el
     archivo no ha cambiado desde que el usuario revisó el lote).
@@ -233,6 +256,9 @@ def append_rows(path: str | Path, rows: list[dict[str, CellValue]], backup_dir: 
 
     # Duplicados: contra el archivo y dentro del propio lote.
     next_row, dis = existing_records(path)
+    if numerar:
+        base = next_numero(path)
+        rows = [{**r, "A": CellValue(str(base + i), "numero")} for i, r in enumerate(rows)]
     seen = set()
     for r in rows:
         d = r.get("D")

@@ -172,9 +172,9 @@ def _transform(fv: FieldValue, spec: dict, cfg: MappingConfig) -> None:
     fv.value = val
 
 
-# Columnas que deben tener valor para registrar (A está pendiente de definir; U, O y Z
+# Columnas que deben tener valor para registrar (A se numera al escribir; U, O y Z
 # pueden ir vacías como en los registros existentes).
-REQUIRED = tuple("BCDEFGHIJKLMNPQRSTVWXY")
+REQUIRED = tuple("BCDEFGHIJKLMNPQRSTVWXY")  # A se asigna al registrar
 
 
 def blocking_issues(row: dict[str, FieldValue], required: tuple[str, ...] = REQUIRED) -> list[str]:

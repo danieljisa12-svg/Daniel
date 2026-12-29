@@ -45,9 +45,9 @@ def _load(path: str) -> tuple[Plant, ...]:
     for p in data.get("plantas", []):
         r = p.get("reconocer", {}) or {}
         cols = p.get("columnas", {}) or {}
-        if set(cols) - set("QRST"):
-            raise ValueError(f"Planta {p.get('id')}: columnas no válidas {sorted(set(cols) - set('QRST'))}")
-        out.append(Plant(p["id"], bool(p.get("activa", False)), {c: cols.get(c) for c in "QRST"},
+        if set(cols) - set("QRS"):
+            raise ValueError(f"Planta {p.get('id')}: columnas no válidas {sorted(set(cols) - set('QRS'))}")
+        out.append(Plant(p["id"], bool(p.get("activa", False)), {c: cols.get(c) for c in "QRS"},
                          nif_key(r.get("nif")) or None, str(r["nima"]) if r.get("nima") else None,
                          list(r.get("nombres", [])), (r.get("dominio_correo") or "").lower() or None))
     ids = [p.id for p in out]
