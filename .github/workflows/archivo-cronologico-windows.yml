@@ -84,4 +84,7 @@ jobs:
           $hash = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLower()
           $notes = "Instalador de prueba del Archivo Cronológico (Hermanos Jiménez).`n`nCompilado y probado en Windows a partir de ${{ github.sha }}.`n`nSHA-256: $hash"
           gh release delete archivo-cronologico-prueba --yes --cleanup-tag 2>$null
-          gh release create archivo-cronologico-prueba $exe.FullName --prerelease --target ${{ github.sha }} --title "Archivo Cronológico – instalador de prueba" --notes $notes
+          # Copia con nombre fijo: el enlace de descarga no cambia de una versión a otra.
+          $fixed = Join-Path $exe.DirectoryName "Instalar_ArchivoCronologico.exe"
+          Copy-Item $exe.FullName $fixed
+          gh release create archivo-cronologico-prueba $fixed $exe.FullName --prerelease --target ${{ github.sha }} --title "Archivo Cronológico – instalador de prueba" --notes $notes
