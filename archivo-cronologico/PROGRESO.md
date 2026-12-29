@@ -13,7 +13,7 @@ sesión.
 | 4. Escritura segura | **Hecha (en copias)** | `ods_writer.py`: bloqueo, copia, verificación, diario, reversión. Probada sobre copia de PRUEBA.ods. Falta prueba supervisada para activar el archivo real. |
 | 5. Interfaz | Pendiente | |
 | 6. Monitorización de escaneos | Pendiente | |
-| 7. Pruebas completas | Parcial | 75 pruebas: duplicados, bloqueo, interrupción, reversión, documento real. |
+| 7. Pruebas completas | Parcial | 82 pruebas: duplicados, bloqueo, interrupción, reversión, documento real. |
 | 8. Instalador y documentación | Pendiente | |
 
 ## Bloqueos
@@ -88,6 +88,13 @@ sesión.
 
 - 5 DI más (4 ARECOSUR, 1 Reciclados Roster). Marco ajustado por líneas de tabla;
   consenso de lecturas en tratamiento, pesos y fechas. 75 pruebas, 9 DI reales.
+
+## Sesión 3 (cont. 4) – Datos de instalación
+
+- `config/instalacion.yaml` + `settings.py`: C:\ESCANER, HNOS2026 en el escritorio (detección
+  del escritorio real de Windows), C:\ESCANER\PROCESADOS, datos en %LOCALAPPDATA%\HJArchivo.
+- `archive.py`: mover originales a PROCESADOS\AAAA\MM con verificación SHA-256.
+- `tools/comprobar_instalacion.py [--crear]`.
 
 ## Próximos pasos
 

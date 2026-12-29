@@ -68,8 +68,19 @@ habilitada».
 | «1,00» en KG REALES (a veces con un número a mano) | Son menos de 1 tonelada; la planta lo pone así | Regla `peso_menor_1t`: el peso queda vacío y en duda hasta que la empresa confirme el peso exacto. Nunca se escribe 1 kg ni se adivina lo manuscrito |
 | Notas sueltas de la columna A | Son observaciones antiguas: ignorarlas y borrarlas | `tools/borrar_notas_columna_a.py` las borra todas (con copia y diario del texto borrado); al registrar, una nota en A se sustituye por el número |
 
+## Instalación (respuestas del 2026-12-29)
+
+| Tema | Respuesta | Cómo queda (`config/instalacion.yaml`) |
+|---|---|---|
+| Carpeta del escáner | `C:\ESCANER` | Se vigila solo esa carpeta (no sus subcarpetas) |
+| Archivo cronológico | En el escritorio, «HNOS2026» | Se busca HNOS2026.ods / .xlsx en el escritorio (también si está en OneDrive) |
+| DI procesados | Crear una carpeta | `C:\ESCANER\PROCESADOS\AAAA\MM`; los PDF se mueven tras verificar la copia, nunca se borran |
+| Windows | Sin activar | No afecta al programa; se prepara para Windows 10 y 11 |
+| Usuarios | Solo una persona | Sin usuarios ni contraseñas en el programa |
+
 ## Lo que aún falta confirmar
 
 | # | Pregunta |
 |---|---|
+| 0 | ¿HNOS2026 termina en .ods (LibreOffice) o en .xlsx (Excel)? La escritura segura está hecha para .ods. |
 | 1 | Demoliciones FT, Limpieza de Málaga y Reciclados Roster: cuándo se habilitan y cómo se apunta cada una en Q–S. |

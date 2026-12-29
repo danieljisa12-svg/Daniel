@@ -1,0 +1,32 @@
+# Valores por defecto de la instalación en Hermanos Jiménez (respuestas del 2026-12-29).
+# Cada equipo guarda sus ajustes propios en %LOCALAPPDATA%\HJArchivo\ajustes.yaml, que se
+# crea con estos valores la primera vez y se puede cambiar desde el programa.
+#
+# Marcadores: {ESCRITORIO} = escritorio del usuario (también si está en OneDrive),
+#             {DATOS_LOCALES} = %LOCALAPPDATA% en Windows.
+
+# Carpeta donde la Ricoh IM 370 deja los escaneos.
+carpeta_escaner: 'C:\ESCANER'
+
+# Archivo cronológico: en el escritorio, llamado HNOS2026 (.ods o .xlsx).
+archivo_cronologico:
+  carpeta: '{ESCRITORIO}'
+  nombre: HNOS2026
+  extensiones: [.ods, .xlsx]
+
+# Los DI ya registrados se MUEVEN aquí (nunca se borran), ordenados por año y mes.
+# Va dentro de C:\ESCANER para tenerlo a mano; el programa solo vigila la carpeta
+# principal, no sus subcarpetas.
+carpeta_procesados: 'C:\ESCANER\PROCESADOS'
+
+# Base de datos, copias de seguridad, diario de lotes y registro de actividad.
+carpeta_datos: '{DATOS_LOCALES}\HJArchivo'
+
+# Un solo usuario revisa y confirma.
+usuarios: 1
+
+# La escritura en el archivo real queda desactivada hasta la prueba supervisada.
+escritura_real_activada: false
+
+# IA externa: desactivada (requiere autorización expresa).
+ia_externa_activada: false

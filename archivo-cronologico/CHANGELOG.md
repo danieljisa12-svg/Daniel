@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## [0.5.1] – 2026-12-29 – Ajustes de instalación
+
+### Añadido
+- Ajustes por equipo (carpeta del escáner, archivo cronológico en el escritorio, procesados, datos).
+- Archivado verificado de los originales en PROCESADOS\AAAA\MM (nunca se borran).
+- Herramienta de comprobación de la instalación.
+
 ## [0.5.0] – 2026-12-29 – Marco por líneas de tabla y lecturas por consenso
 
 ### Añadido
