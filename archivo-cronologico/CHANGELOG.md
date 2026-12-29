@@ -1,5 +1,15 @@
 # Registro de cambios
 
+## [0.6.1] – 2026-12-29 – Carpeta de los DI y hojas que no son DI
+
+### Cambiado
+- Los DI se cogen solo de `C:\ESCANER\PROCESADOS`; lo de fuera no se toca. Los ya apuntados
+  se guardan en `C:\ESCANER\PROCESADOS\APUNTADOS\año\mes`.
+- Lo que no es un DI (fotos, DNI…) ya no aparece para revisar: queda en «Escaneos con error»
+  y el archivo no se toca.
+- Lo leído antes de otra carpeta y sin revisar pasa a «Descartados» (recuperable).
+- Las pruebas usan datos ficticios (ningún dato de clientes en el repositorio).
+
 ## [0.6.0] – 2026-12-29 – Pantalla de revisión, vigilante y Excel
 
 ### Añadido

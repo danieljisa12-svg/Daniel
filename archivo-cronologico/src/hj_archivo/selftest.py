@@ -39,10 +39,10 @@ def _checks(out):
     import cv2
     import numpy as np
     img = np.full((220, 1400), 255, np.uint8)
-    cv2.putText(img, "Fecha traslado: 14/11/2026  DI 299000046020260015615", (20, 120),
+    cv2.putText(img, "Fecha traslado: 14/11/2026  DI 299000046020269990003", (20, 120),
                 cv2.FONT_HERSHEY_SIMPLEX, 1.3, 0, 3, cv2.LINE_AA)
     txt = pytesseract.image_to_string(img, lang="spa", config="--psm 6")
-    assert "299000046020260015615" in txt.replace(" ", ""), f"OCR: {txt!r}"
+    assert "299000046020269990003" in txt.replace(" ", ""), f"OCR: {txt!r}"
     out("Lectura de texto: correcta")
 
     from .reader import read_qr

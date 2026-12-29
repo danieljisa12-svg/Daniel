@@ -31,8 +31,8 @@ def test_revisar_corregir_confirmar_registrar(app, svc, monkeypatch):  # noqa: F
     assert cell.background().color() == gui.STATUS_BG[gui.Status.DUDOSO]
     w.confirm()
     assert "Posible confusión" in msgs[-1][1]               # no deja confirmar
-    cell.setText("avintia sl")                              # corrección a mano
-    assert svc.store.document(i).fila["L"].value == "AVINTIA SL"
+    cell.setText("ejemplo sl")                              # corrección a mano
+    assert svc.store.document(i).fila["L"].value == "EJEMPLO SL"
     w.confirm()
     assert svc.store.document(i).estado == "confirmado"
     w.register()

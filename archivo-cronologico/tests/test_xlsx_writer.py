@@ -142,7 +142,7 @@ def test_archivo_real_convertido_a_excel(tmp_path):
     subprocess.run(["soffice", "--headless", "--convert-to", "xlsx", "--outdir", str(tmp_path), str(REF)],
                    check=True, capture_output=True, timeout=180)
     x = tmp_path / "PRUEBA.xlsx"
-    res = w.append_rows(x, [_new("DI299000046020260014729")], *_p(tmp_path))
+    res = w.append_rows(x, [_new("DI299000046020269990001")], *_p(tmp_path))
     assert res.rows == [8]
     ws = openpyxl.load_workbook(x)[schema.SHEET_NAME]
     assert ws["A8"].value == 3 and ws["C8"].number_format.lower().startswith("dd/mm")

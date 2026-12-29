@@ -698,6 +698,7 @@ def main(argv=None) -> int:
         except Exception as e:  # noqa: BLE001 – los maestros son una ayuda, no imprescindibles
             log.warning("No se pudieron leer los datos de referencia: %s", e)
         svc = Service(s)
+        svc.discard_outside_folder()
         log.info("Inicio v%s (modo %s)", __version__, "REAL" if s.escritura_real_activada else "prueba")
     except Exception as e:  # noqa: BLE001
         QMessageBox.critical(None, "Archivo Cronológico", f"No se puede iniciar:\n\n{e}\n\n{traceback.format_exc()}")

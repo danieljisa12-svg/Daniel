@@ -19,13 +19,13 @@ def _ok(v):
     return FieldValue(v, str(v), 0.95, Source.OCR, 1, status=Status.OK)
 
 
-def fake_doc(di="299000046020260014729", kg="10240"):
+def fake_doc(di="299000046020269990001", kg="10240"):
     f = {
         "di": _ok(di), "fecha_traslado": _ok(date(2026, 10, 19)), "fecha_entrega": _ok(date(2026, 10, 19)),
         "numero_ticket": _ok("271515"), "codigo_ler": _ok("17 01 01"),
         "descripcion_residuo": _ok("170101 HORMIGON LIMPIO CON O SIN FERRALLA"),
-        "cliente_nombre": _ok("AVINTIA PROYECTO Y CONSTRUCCIONES S.L."), "cliente_nif": _ok("B85084135"),
-        "obra_direccion": _ok("104 VIVIENDAS TORREMOLINOS"), "cliente_nima": FieldValue(None, "-", 0, Source.OCR, status=Status.OK),
+        "cliente_nombre": _ok("CONSTRUCCIONES EJEMPLO S.L."), "cliente_nif": _ok("B12345674"),
+        "obra_direccion": _ok("CALLE FICTICIA 1"), "cliente_nima": FieldValue(None, "-", 0, Source.OCR, status=Status.OK),
         "tratamiento": _ok("R5"), "cantidad_recibida": _ok(Weight(Decimal(kg), kg, None, False)),
         "aceptacion": FieldValue("SI", None, 0.9, Source.RULE, status=Status.OK),
         "destino_nif": _ok("B92198522"), "destino_nima": _ok("2990000273"), "operador_nif": _ok("B92579093"),
@@ -73,7 +73,7 @@ def test_flujo_completo_en_modo_prueba(svc):
     assert sha256_file(real) == h_real                     # el archivo real NO se toca
     assert p.exists()                                      # en prueba no se mueve el escaneo
     ws = openpyxl.load_workbook(res.target)[schema.SHEET_NAME]
-    assert ws["A8"].value == 3 and ws["D8"].value == "DI299000046020260014729" and ws["V8"].value == 10240
+    assert ws["A8"].value == 3 and ws["D8"].value == "DI299000046020269990001" and ws["V8"].value == 10240
     assert svc.store.document(doc_id).estado == "registrado"
     # Deshacer
     svc.undo()
@@ -93,7 +93,7 @@ def test_modo_real_archiva_el_escaneo(svc):
 
 def test_escaneo_con_varios_di_se_archiva_al_terminar_todos(svc):
     svc.s.escritura_real_activada = True
-    p = _scan(svc, "VARIOS.pdf", [fake_doc("299000046020260000001"), fake_doc("299000046020260000002")])
+    p = _scan(svc, "VARIOS.pdf", [fake_doc("299000046020269990011"), fake_doc("299000046020269990012")])
     a, b = svc.process(p)
     svc.confirm(a)
     svc.register()
@@ -120,12 +120,12 @@ def test_validacion_de_correcciones(svc):
     [i] = svc.process(_scan(svc, "DI1.pdf", [fake_doc()]))
     with pytest.raises(ValueError, match="21 o 22 cifras"):
         svc.edit(i, "D", "1234")
-    assert svc.edit(i, "D", "2990000460 2026 0014730").value == "DI299000046020260014730"
+    assert svc.edit(i, "D", "2990000460 2026 9990002").value == "DI299000046020269990002"
     with pytest.raises(ValueError, match="Fecha"):
         svc.edit(i, "C", "31/02/2026")
     with pytest.raises(ValueError, match="NIF"):
         svc.edit(i, "N", "B85084136")
-    assert svc.edit(i, "L", "avintia s.l.").value == "AVINTIA S.L."
+    assert svc.edit(i, "L", "ejemplo s.l.").value == "EJEMPLO S.L."
     assert "antes" in svc.store.document(i).fila["L"].notes[0]
 
 
@@ -170,3 +170,26 @@ def test_modo_real_exige_prueba_supervisada(svc, tmp_path):
     assert svc.real_mode and "escritura_real_activada: true" in ajustes.read_text(encoding="utf-8")
     svc.disable_real_mode(ajustes)
     assert not svc.real_mode
+
+
+def test_lo_que_no_es_un_di_no_aparece_para_revisar(svc):
+    from hj_archivo.models import ExtractedDocument
+    foto = ExtractedDocument(format_id=None, format_score=0.0, pages=[1])   # p. ej. la foto de un DNI
+    p = _scan(svc, "FOTO.jpg", [foto])
+    with pytest.raises(ServiceError, match="No parece un DI"):
+        svc.process(p)
+    assert svc.store.documents() == [] and len(svc.store.errors()) == 1
+    assert p.exists() and svc.pending_files() == []                       # no se toca ni se repite
+
+
+def test_al_cambiar_de_carpeta_lo_leido_de_otra_queda_descartado(svc, tmp_path):
+    otra = tmp_path / "VIEJA"
+    otra.mkdir()
+    p = otra / "FOTO_DNI.pdf"
+    p.write_bytes(b"%PDF vieja")
+    svc._queue["FOTO_DNI.pdf"] = [fake_doc("299000046020269990021")]
+    [vieja] = svc.process(p)
+    [buena] = svc.process(_scan(svc, "DI1.pdf", [fake_doc()]))
+    assert svc.discard_outside_folder() == 1
+    assert svc.store.document(vieja).estado == "descartado" and svc.store.document(buena).estado == "pendiente"
+    assert p.exists()                                      # el archivo no se toca

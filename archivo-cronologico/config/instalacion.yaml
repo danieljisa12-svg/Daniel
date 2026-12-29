@@ -5,8 +5,9 @@
 # Marcadores: {ESCRITORIO} = escritorio del usuario (también si está en OneDrive),
 #             {DATOS_LOCALES} = %LOCALAPPDATA% en Windows.
 
-# Carpeta donde la Ricoh IM 370 deja los escaneos.
-carpeta_escaner: 'C:\ESCANER'
+# Carpeta de donde se cogen los DI (decisión de la empresa, 2026-12-29).
+# Solo se lee esta carpeta: lo que esté fuera de ella no se toca.
+carpeta_escaner: 'C:\ESCANER\PROCESADOS'
 
 # Archivo cronológico: en el escritorio, llamado HNOS2026 (.ods o .xlsx).
 archivo_cronologico:
@@ -15,9 +16,9 @@ archivo_cronologico:
   extensiones: [.ods, .xlsx]
 
 # Los DI ya registrados se MUEVEN aquí (nunca se borran), ordenados por año y mes.
-# Va dentro de C:\ESCANER para tenerlo a mano; el programa solo vigila la carpeta
-# principal, no sus subcarpetas.
-carpeta_procesados: 'C:\ESCANER\PROCESADOS'
+# Subcarpeta de la anterior: así no se toca nada fuera de C:\ESCANER\PROCESADOS.
+# El programa solo vigila la carpeta, no sus subcarpetas.
+carpeta_procesados: 'C:\ESCANER\PROCESADOS\APUNTADOS'
 
 # Base de datos, copias de seguridad, diario de lotes y registro de actividad.
 carpeta_datos: '{DATOS_LOCALES}\HJArchivo'

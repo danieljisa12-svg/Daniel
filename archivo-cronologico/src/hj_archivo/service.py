@@ -11,6 +11,7 @@ Modo de escritura:
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 from dataclasses import dataclass, field
@@ -167,6 +168,12 @@ class Service:
         if error:
             self.store.scan_error(sha, str(path), error)
             raise ServiceError(f"No se pudo leer {path.name}: {error}")
+        if all(getattr(d, "format_id", None) is None for d in docs):
+            # Foto, DNI u otra hoja que no es un DI: no se muestra para revisar. Queda en
+            # «Escaneos con error» y el archivo no se mueve ni se borra.
+            msg = "No parece un DI (formato no reconocido): no se apunta"
+            self.store.scan_error(sha, str(path), msg)
+            raise ServiceError(f"{path.name}: {msg}")
         rows = [build_row(d, self.cfg, masters=self.masters) for d in docs]
         ids = self.store.add_scan(sha, str(path), docs, rows)
         for i in ids:
@@ -178,6 +185,20 @@ class Service:
         if self.store.scan_known(sha256_file(path)):
             return []
         return self.save_analysis(path, *self.analyze(path))
+
+    def discard_outside_folder(self) -> int:
+        """Documentos por revisar que se leyeron de otra carpeta (p. ej. antes de cambiar la
+        carpeta del escáner) pasan a «Descartado». No se toca ningún archivo y se pueden
+        recuperar desde el filtro «Descartados»."""
+        folder = os.path.normcase(os.path.abspath(self.s.carpeta_escaner))
+        n = 0
+        for d in self.store.documents(("pendiente",)):
+            if os.path.normcase(os.path.abspath(Path(d.ruta).parent)) != folder:
+                self.store.set_state(d.id, "descartado")
+                n += 1
+        if n:
+            self.store.log("descartado", f"{n} documento(s) leídos de otra carpeta (recuperables en «Descartados»)")
+        return n
 
     def retry_errors(self) -> int:
         n = 0

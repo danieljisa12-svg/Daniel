@@ -24,7 +24,7 @@ def equipo(tmp_path, monkeypatch):
 
 def test_valores_de_la_empresa():
     s = st.load_settings(user_path=st.Path("/no/existe.yaml"))
-    assert str(s.carpeta_escaner).replace("\\", "/").endswith("ESCANER")
+    assert str(s.carpeta_escaner).replace("\\", "/").endswith("ESCANER/PROCESADOS")
     assert s.usuarios == 1 and s.escritura_real_activada is False and s.ia_externa_activada is False
 
 

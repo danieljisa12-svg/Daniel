@@ -134,7 +134,7 @@ def test_numeros_seguros():
     assert w._number_text(Decimal("3320.00")) == "3320"
     assert w._number_text("2990000460") == "2990000460"
     assert w._number_text("0123") is None                      # cero inicial → texto
-    assert w._number_text("2990000460202600015615") is None    # > 15 cifras → texto
+    assert w._number_text("2990000460202699990003") is None    # > 15 cifras → texto
     assert w._number_text("B92579093") is None
 
 
@@ -144,12 +144,13 @@ def test_archivo_real_en_copia(tmp_path):
     copy = tmp_path / "PRUEBA.ods"
     shutil.copy2(REF, copy)
     h = sha256_file(REF)
-    res = append_rows(copy, [_new("DI299000046020260015615")], *_paths(tmp_path))
+    res = append_rows(copy, [_new("DI299000046020269990003")], *_paths(tmp_path))
     assert res.rows == [8]                                     # ignora las notas sueltas de la columna A
     sheet = next(s for s in read_ods(copy) if s.name == schema.SHEET_NAME)
     r8, r7 = sheet.rows[7], sheet.rows[6]
+    r7_before = next(s for s in read_ods(REF) if s.name == schema.SHEET_NAME).rows[6][3].value
     assert [c.style for c in r8[:26]] == [c.style for c in read_ods(REF)[0].rows[7][:26]]  # formato conservado
-    assert r8[3].value == "DI299000046020260015615" and r7[3].value == "DI2990000460202600005152"
+    assert r8[3].value == "DI299000046020269990003" and r7[3].value == r7_before
     assert sha256_file(REF) == h
 
 

@@ -10,16 +10,16 @@ cronológico (HNOS2026) sin teclearlos.
    empresa certificadora). Pulse **Más información** → **Ejecutar de todas formas**.
 3. Siga los pasos. Deje marcadas las dos casillas:
    - *Crear un acceso directo en el escritorio*.
-   - *Abrir el programa al encender el ordenador* (así vigila la carpeta del escáner).
+   - *Abrir el programa al encender el ordenador* (así vigila la carpeta C:\ESCANER\PROCESADOS).
 4. No hace falta ser administrador ni instalar nada más: el lector de texto va incluido.
 
 El programa busca solo:
 
 | Qué | Dónde |
 |---|---|
-| Escaneos de la Ricoh | `C:\ESCANER` |
+| DI escaneados (solo esta carpeta; lo de fuera no se toca) | `C:\ESCANER\PROCESADOS` |
 | Archivo cronológico | `HNOS2026` en el escritorio (.xlsx o .ods) |
-| Escaneos ya apuntados | `C:\ESCANER\PROCESADOS\año\mes` (se crea sola) |
+| Escaneos ya apuntados | `C:\ESCANER\PROCESADOS\APUNTADOS\año\mes` (se crea sola) |
 | Base de datos, copias de seguridad y registro | `%LOCALAPPDATA%\HJArchivo` |
 
 La primera vez lee HNOS2026 (sin modificarlo) para aprender las plantas y descripciones
@@ -27,7 +27,9 @@ que ya tiene apuntadas.
 
 ## 2. Uso diario
 
-1. Escanee los DI con la Ricoh a `C:\ESCANER`. Puede escanear varios DI en un mismo PDF.
+1. Escanee los DI con la Ricoh y póngalos en `C:\ESCANER\PROCESADOS`. Puede escanear varios DI en un
+   mismo PDF. Lo que no sea un DI (fotos, DNI…) no se apunta: aparece en
+   **Herramientas → Escaneos con error** y el archivo no se toca.
 2. El programa los lee solo (unos 15 segundos por DI). Abajo indica lo que está leyendo.
 3. Haga clic en cada DI de la lista. A la izquierda ve el escaneo; a la derecha las 26
    columnas:
@@ -57,7 +59,7 @@ compruebe que las filas están bien (columnas, fechas, números, colores y filtr
 
 Cuando esté conforme: menú **Herramientas → Activar escritura en el archivo REAL…** y
 escriba ACTIVAR. Desde entonces se escribe en HNOS2026 y los escaneos apuntados pasan a
-`C:\ESCANER\PROCESADOS`. Nunca se borra ningún escaneo. Se puede volver al modo prueba
+`C:\ESCANER\PROCESADOS\APUNTADOS`. Nunca se borra ningún escaneo. Se puede volver al modo prueba
 desde el mismo menú.
 
 ## 4. Si algo falla
