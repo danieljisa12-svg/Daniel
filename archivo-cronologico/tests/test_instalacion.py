@@ -91,3 +91,14 @@ def test_archivar_no_mueve_si_cambio_o_ya_existe(tmp_path):
     with pytest.raises(ArchiveError, match="idéntica"):
         archive_original(pdf, tmp_path / "P", date(2026, 1, 1))
     assert pdf.exists()
+
+
+def test_ajustes_parciales_conservan_el_resto(tmp_path):
+    from hj_archivo.settings import load_settings
+    desk = tmp_path / "Escritorio"
+    desk.mkdir()
+    (desk / "HNOS2026.xlsx").write_bytes(b"x")
+    u = tmp_path / "ajustes.yaml"
+    u.write_text(f"archivo_cronologico: {{carpeta: '{desk}'}}\n", encoding="utf-8")
+    s = load_settings(user_path=u)
+    assert s.archivo_cronologico == desk / "HNOS2026.xlsx" and not s.avisos

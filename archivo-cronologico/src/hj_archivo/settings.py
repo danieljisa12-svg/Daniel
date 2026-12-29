@@ -106,7 +106,9 @@ def load_settings(defaults_path: Path | None = None, user_path: Path | None = No
     defaults = yaml.safe_load((defaults_path or CONFIG_DIR / "instalacion.yaml").read_text(encoding="utf-8")) or {}
     user_path = user_path or user_settings_path()
     user = yaml.safe_load(user_path.read_text(encoding="utf-8")) if user_path.exists() else {}
-    data = {**defaults, **(user or {})}
+    data = dict(defaults)
+    for k, v in (user or {}).items():  # un bloque cambiado en parte conserva el resto
+        data[k] = {**data[k], **v} if isinstance(v, dict) and isinstance(data.get(k), dict) else v
     warnings: list[str] = []
     ac = data.get("archivo_cronologico")
     if isinstance(ac, dict):

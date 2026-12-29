@@ -225,7 +225,7 @@ def apply_rules(doc: ExtractedDocument, fmt: FormatDef) -> None:
         fv = doc.fields.get(small["campo"])
         if fv is not None and isinstance(fv.value, v.Weight) and fv.value.kg == Decimal(str(small["valor_kg"])):
             extra = [n for n in fv.notes if "más de un número" in n]
-            hand = " (hay una anotación a mano: " + (fv.raw_text or "").strip() + ")" if extra else ""
+            hand = " (hay una anotación a mano: véala en el escaneo)" if extra else ""
             doc.fields[small["campo"]] = FieldValue(
                 None, fv.raw_text, 0.0, fv.source, fv.page, status=Status.DUDOSO,
                 notes=[f"La planta pone «1,00»: menos de 1 tonelada{hand}. Confirmar el peso exacto"])

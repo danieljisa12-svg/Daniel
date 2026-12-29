@@ -9,12 +9,12 @@ sesión.
 |---|---|---|
 | 1. Análisis y reglas | **Completada** | Formato 1 y PRUEBA.ods analizados. RECYTRACK desactivado (la empresa no lo usa). |
 | 2. Reconocimiento documental | **Avanzada** | Formato 1 por zonas (casillas, sello, ticket, QR) validado con 9 DI reales (3 PDF). Separación de documentos por página. Falta: más muestras de otras plantas y residuos, IA opcional. |
-| 3. Base de datos y validaciones | Parcial | Validaciones hechas; maestros importados del .ods (YAML). Falta SQLite. |
-| 4. Escritura segura | **Hecha (en copias)** | `ods_writer.py`: bloqueo, copia, verificación, diario, reversión. Probada sobre copia de PRUEBA.ods. Falta prueba supervisada para activar el archivo real. |
-| 5. Interfaz | Pendiente | |
-| 6. Monitorización de escaneos | Preparada | Ajustes de instalación (C:\ESCANER, HNOS2026 en el escritorio) y archivado verificado de originales. Falta el vigilante de la carpeta. |
-| 7. Pruebas completas | Parcial | 82 pruebas: duplicados, bloqueo, interrupción, reversión, documento real. |
-| 8. Instalador y documentación | Pendiente | |
+| 3. Base de datos y validaciones | **Hecha** | SQLite local (`store.py`): escaneos, documentos, correcciones, actividad. Duplicados contra la base y contra la hoja. |
+| 4. Escritura segura | **Hecha (en copias)** | `.ods` y `.xlsx` (Excel, `xlsx_writer.py`: edición directa del XML de la hoja). Bloqueo, copia, verificación, diario, reversión. El modo real exige prueba supervisada (al menos un lote en la copia) y escribir ACTIVAR. |
+| 5. Interfaz | **Hecha** | `gui.py` (PySide6): lista, visor de páginas, 26 columnas con colores y explicación, corregir, confirmar, descartar, registrar, deshacer, actividad, errores, modo prueba/real. |
+| 6. Monitorización de escaneos | **Hecha** | `watcher.py`: avisos del sistema + revisión cada 30 s, espera a que el escáner termine, no repite archivos ya leídos. Lectura en segundo plano. Archivado a PROCESADOS solo en modo real. |
+| 7. Pruebas completas | Avanzada | 104 pruebas, incluida la pantalla sin monitor y el flujo completo con los 9 DI reales en una copia .xlsx. |
+| 8. Instalador y documentación | **Siguiente** | Instalador de Windows (PyInstaller + Tesseract incluido) para la prueba supervisada en el equipo de la oficina. |
 
 ## Bloqueos
 
@@ -108,3 +108,13 @@ sesión.
 
 - Python 3.13, Tesseract 5.3 con `spa`, OpenCV 5, PyMuPDF, lxml, openpyxl.
 - Ejecutar pruebas: `cd archivo-cronologico && python -m pytest -q`.
+
+## Sesión 4 (2026-12-29) – Programa utilizable
+
+- El archivo de la empresa lo guarda Excel (meta.xml de PRUEBA.ods: MicrosoftExcel), así que
+  HNOS2026 será probablemente .xlsx: escritura segura en Excel con las mismas garantías.
+  Una celda con solo un espacio (R7822 en la conversión) no cuenta como dato.
+- Base de datos SQLite, lógica del programa (`service.py`), vigilante y pantalla.
+- Errores encontrados al probar con los PDF reales y corregidos: ajustes parciales que
+  perdían valores por defecto; el vigilante volvía a leer cada 30 s los escaneos ya leídos.
+- Arranque: `python -m hj_archivo` (o `archivo-cronologico` si se instala el paquete).

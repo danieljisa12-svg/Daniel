@@ -1,5 +1,18 @@
 # Registro de cambios
 
+## [0.6.0] – 2026-12-29 – Pantalla de revisión, vigilante y Excel
+
+### Añadido
+- Pantalla de revisión (amarillo, negro y blanco): documento a la izquierda, 26 columnas a la derecha.
+- Vigilancia de la carpeta del escáner y lectura en segundo plano.
+- Base de datos local de escaneos, documentos, correcciones y actividad.
+- Escritura segura en archivos de Excel (.xlsx).
+- Modo prueba (copia del archivo) y modo real, que solo se puede activar tras la prueba supervisada.
+
+### Corregido
+- Ajustes parciales del usuario que borraban valores por defecto.
+- El vigilante ya no repite escaneos ya leídos.
+
 ## [0.5.1] – 2026-12-29 – Ajustes de instalación
 
 ### Añadido
