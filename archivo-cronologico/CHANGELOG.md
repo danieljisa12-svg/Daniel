@@ -8,6 +8,8 @@
 - Base de datos local de escaneos, documentos, correcciones y actividad.
 - Escritura segura en archivos de Excel (.xlsx).
 - Modo prueba (copia del archivo) y modo real, que solo se puede activar tras la prueba supervisada.
+- Instalador de Windows con el lector de texto incluido, autoprueba y guía de instalación y uso.
+- Registro de errores, una sola ventana abierta y lectura inicial de los datos de referencia de HNOS2026.
 
 ### Corregido
 - Ajustes parciales del usuario que borraban valores por defecto.

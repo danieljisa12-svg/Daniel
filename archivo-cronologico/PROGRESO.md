@@ -14,7 +14,7 @@ sesión.
 | 5. Interfaz | **Hecha** | `gui.py` (PySide6): lista, visor de páginas, 26 columnas con colores y explicación, corregir, confirmar, descartar, registrar, deshacer, actividad, errores, modo prueba/real. |
 | 6. Monitorización de escaneos | **Hecha** | `watcher.py`: avisos del sistema + revisión cada 30 s, espera a que el escáner termine, no repite archivos ya leídos. Lectura en segundo plano. Archivado a PROCESADOS solo en modo real. |
 | 7. Pruebas completas | Avanzada | 104 pruebas, incluida la pantalla sin monitor y el flujo completo con los 9 DI reales en una copia .xlsx. |
-| 8. Instalador y documentación | **Siguiente** | Instalador de Windows (PyInstaller + Tesseract incluido) para la prueba supervisada en el equipo de la oficina. |
+| 8. Instalador y documentación | **Hecho (versión de prueba)** | Flujo de GitHub en Windows: pruebas (99 OK), PyInstaller, Tesseract 5.5 con idiomas fijados por huella, autoprueba del programa empaquetado, Inno Setup. Publicado como versión de prueba `archivo-cronologico-prueba`. Guía: `docs/guia-instalacion-y-uso.md`. Falta: prueba supervisada en la oficina. |
 
 ## Bloqueos
 
@@ -118,3 +118,14 @@ sesión.
 - Errores encontrados al probar con los PDF reales y corregidos: ajustes parciales que
   perdían valores por defecto; el vigilante volvía a leer cada 30 s los escaneos ya leídos.
 - Arranque: `python -m hj_archivo` (o `archivo-cronologico` si se instala el paquete).
+- Instalador de Windows (155 MB, sin administrador). Se construye solo al subir cambios
+  (`.github/workflows/archivo-cronologico-windows.yml`) o en Windows con
+  `packaging\construir.ps1`. Autoprueba: `ArchivoCronologico.exe --autoprueba`.
+- Atención: en Windows va Tesseract 5.5.3; la validación con los 9 DI reales se hizo con
+  5.3.4 (mismos modelos de idioma). Comparar en la prueba supervisada.
+
+## Próximos pasos
+
+1. Prueba supervisada en la oficina con DI reales (modo prueba) y revisión de la copia en Excel.
+2. Activar el modo real cuando la empresa dé el visto bueno.
+3. Habilitar otras plantas (datos Q–S) y afianzar con más muestras.
