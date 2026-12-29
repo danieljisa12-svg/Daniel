@@ -172,3 +172,20 @@ antes de darla por estable.
 `tools/registro_prueba.py` procesó DI_PRUEBA.pdf y lo añadió en la fila 8 de una **copia**.
 La verificación posterior confirmó que solo cambiaron las celdas de esa fila. LibreOffice
 abre la copia y lee la fila con los mismos tipos y formatos que las existentes.
+
+## 10. Segunda tanda de documentos reales (A15477_DI.pdf)
+
+- Un PDF con 3 DI (páginas giradas 270° en el PDF; la 1.ª en color, el resto en blanco y
+  negro, 300 ppp). Se separan bien en 3 documentos y la plantilla encaja en los tres.
+- Mejoras tras compararlos con el papel:
+  - **Ticket**: es el número que queda *debajo* de todo el sello (los números del sello,
+    como el teléfono, se descartan). Segunda lectura del recorte del número (×2, una línea):
+    si coincide se confirma; si no, se propone la segunda y queda dudoso para revisar.
+  - **Tratamiento**: segunda lectura ampliada; en un código de operación «RS» es «R5».
+  - **Fechas**: se unen las cifras que el OCR separa («1 6-1 0-2026»).
+  - **Corrección a mano en el peso** («1,00 -400»): más de un número en la celda →
+    contradictorio, nunca se elige uno solo.
+  - **Planta de destino**: se reconoce por CIF, NIMA, nombre, correo o sello
+    (`config/plantas.yaml`); basta uno, y si dos apuntan a plantas distintas se bloquea.
+- Resultado: los 4 DI reales disponibles se leen correctamente campo a campo (pruebas
+  `test_documentos_reales`); lo dudoso queda marcado, no inventado.

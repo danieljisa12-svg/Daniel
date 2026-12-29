@@ -13,6 +13,7 @@
 #                           (datos/maestros.yaml), buscado por el campo «clave» del DI
 #   equivalencia: {tabla, clave}
 #                           descripción usada por la empresa para ese código
+#   planta: <Q|R|S|T>      dato de la planta reconocida en config/plantas.yaml
 #   respaldo: <campo>       si el maestro no tiene el dato, se usa el del documento
 #                           marcado como dudoso
 #   regla: <nombre>         resultado de una regla de negocio del formato
@@ -47,12 +48,12 @@ columnas:
   N: {campo: cliente_nif}
   O: {campo: cliente_nima, tipo: numero}
   P: {constante: "P03/P04"}
-  # DESTINO: planta de reciclaje marcada en el DI, con los datos que usa la empresa
-  Q: {maestro: {tabla: destinos, clave: destino_nif, columna: Q}, respaldo: destino_nombre}
-  R: {maestro: {tabla: destinos, clave: destino_nif, columna: R}, respaldo: destino_nif}
-  S: {maestro: {tabla: destinos, clave: destino_nif, columna: S}, respaldo: destino_nima, tipo: numero}
-  T: {maestro: {tabla: destinos, clave: destino_nif, columna: T},
-      nota: "En el archivo es «G04/G05», no la inscripción impresa en el DI"}
+  # DESTINO: planta marcada en el DI, apuntada como en el archivo (config/plantas.yaml).
+  # Solo se registran plantas habilitadas («activa: true»).
+  Q: {planta: Q}
+  R: {planta: R}
+  S: {planta: S, tipo: numero}
+  T: {planta: T}
   U: {campo: tratamiento}
   # ACEPTACIÓN
   V: {regla: cantidad_recibida, tipo: numero}

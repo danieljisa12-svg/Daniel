@@ -19,9 +19,11 @@ revisión: nunca se leen zonas sobre una imagen mal alineada.
 from __future__ import annotations
 
 import logging
+import re
 from dataclasses import dataclass
 
 import cv2
+
 import numpy as np
 
 log = logging.getLogger(__name__)
@@ -226,6 +228,74 @@ def ocr_words(img: np.ndarray, psm: int = 6, lang: str = "spa", scale: float = 3
                     "w": d["width"][i] / scale, "h": d["height"][i] / scale,
                     "line": (d["block_num"][i], d["par_num"][i], d["line_num"][i])})
     return out
+
+
+def tight_text_crop(img: np.ndarray, pad: int = 6) -> np.ndarray:
+    """Recorta al bloque de texto: descarta bordes de celda, restos de líneas y puntos.
+
+    Se binariza (Otsu), se eliminan los componentes que tocan el borde o son líneas
+    (muy anchos o muy bajos) y se recorta a la caja de los componentes restantes con
+    altura de letra.
+    """
+    if img.size == 0:
+        return img
+    g = img if img.ndim == 2 else cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    _, b = cv2.threshold(g, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+    n, _, st, _ = cv2.connectedComponentsWithStats(b, connectivity=8)
+    H, W = b.shape
+    keep = []
+    for x, y, w, h, area in st[1:]:
+        if x <= 1 or y <= 1 or x + w >= W - 1 or y + h >= H - 1:
+            continue
+        if h < H * 0.18 or w > W * 0.6 or area < 12:
+            continue
+        keep.append((x, y, w, h))
+    if not keep:
+        return img
+    hmax = max(h for _, _, _, h in keep)
+    keep = [k for k in keep if k[3] >= hmax * 0.45]
+    x0 = max(min(k[0] for k in keep) - pad, 0)
+    y0 = max(min(k[1] for k in keep) - pad, 0)
+    x1 = min(max(k[0] + k[2] for k in keep) + pad, W)
+    y1 = min(max(k[1] + k[3] for k in keep) + pad, H)
+    return g[y0:y1, x0:x1]
+
+
+def ocr_short(img: np.ndarray, scale: float = 4.0, lang: str = "spa", tight: bool = True,
+              blur: bool = True) -> tuple[str, float]:
+    """Segunda lectura de un texto corto (código, número aislado), como una sola línea.
+
+    Valores comprobados con documentos reales: códigos de operación (R5) → recorte al
+    texto, ×4 y suavizado; ticket de báscula → recorte de la palabra, ×2 sin suavizar.
+    """
+    import pytesseract
+
+    if tight:
+        img = tight_text_crop(img)
+    if img.size == 0:
+        return "", 0.0
+    big = cv2.resize(img, None, fx=scale, fy=scale, interpolation=cv2.INTER_CUBIC) if scale != 1 else img
+    if blur:
+        big = cv2.GaussianBlur(big, (3, 3), 0)
+    big = cv2.copyMakeBorder(big, 40, 40, 40, 40, cv2.BORDER_CONSTANT, value=255)
+    d = pytesseract.image_to_data(big, lang=lang, config="--psm 7", output_type=pytesseract.Output.DICT)
+    ws = [(t, float(c) / 100) for t, c in zip(d["text"], d["conf"]) if t.strip()]
+    if not ws:
+        return "", 0.0
+    return " ".join(t for t, _ in ws), min(c for _, c in ws)
+
+
+_DIGIT_LOOKALIKE = str.maketrans({"S": "5", "s": "5", "O": "0", "o": "0", "I": "1", "l": "1", "|": "1", "B": "8"})
+
+
+def fix_code(text: str) -> tuple[str, bool]:
+    """«RS» → «R5», «D1O» → «D10»: solo en el patrón de un código de operación."""
+    t = text.strip().replace(" ", "")
+    m = re.fullmatch(r"([RDrd])([0-9SsOoIl|B]{1,2})", t)
+    if not m:
+        return text, False
+    fixed = m.group(1).upper() + m.group(2).translate(_DIGIT_LOOKALIKE)
+    return fixed, fixed != t
 
 
 def ocr_zone(img: np.ndarray, psm: int = 6, lang: str = "spa", scale: float = 3.0) -> tuple[str, float]:

@@ -8,12 +8,12 @@ sesión.
 | Fase | Estado | Notas |
 |---|---|---|
 | 1. Análisis y reglas | **Completada** | Formato 1 y PRUEBA.ods analizados. RECYTRACK desactivado (la empresa no lo usa). |
-| 2. Reconocimiento documental | **Avanzada** | Formato 1 por zonas (casillas, sello, ticket, QR) validado con 1 documento real. Separación de documentos por página. Falta: RECYTRACK real, más muestras, IA opcional. |
+| 2. Reconocimiento documental | **Avanzada** | Formato 1 por zonas (casillas, sello, ticket, QR) validado con 4 DI reales (2 PDF). Separación de documentos por página. Falta: más muestras de otras plantas y residuos, IA opcional. |
 | 3. Base de datos y validaciones | Parcial | Validaciones hechas; maestros importados del .ods (YAML). Falta SQLite. |
 | 4. Escritura segura | **Hecha (en copias)** | `ods_writer.py`: bloqueo, copia, verificación, diario, reversión. Probada sobre copia de PRUEBA.ods. Falta prueba supervisada para activar el archivo real. |
 | 5. Interfaz | Pendiente | |
 | 6. Monitorización de escaneos | Pendiente | |
-| 7. Pruebas completas | Parcial | 62 pruebas: duplicados, bloqueo, interrupción, reversión, documento real. |
+| 7. Pruebas completas | Parcial | 69 pruebas: duplicados, bloqueo, interrupción, reversión, documento real. |
 | 8. Instalador y documentación | Pendiente | |
 
 ## Bloqueos
@@ -67,6 +67,14 @@ sesión.
 - `spreadsheet/ods_writer.py`: escritura segura, verificación, diario y reversión.
 - `tools/registro_prueba.py`: escaneo → fila → COPIA del cronológico.
 - RECYTRACK desactivado (`activo: false`).
+
+## Sesión 3 – Segunda tanda de DI y una sola planta
+
+- Recibido A15477_DI.pdf (3 DI, todos a ARECOSUR). Verificados a mano → `A15477_DI.esperado.json`.
+- Ticket bajo el sello + segunda lectura; R5 con segunda lectura; fechas con cifras separadas;
+  peso con corrección a mano → contradictorio.
+- `config/plantas.yaml` + `plants.py`: solo ARECOSUR activa (petición de la empresa).
+- 69 pruebas; 4 DI reales leídos correctamente.
 
 ## Próximos pasos
 

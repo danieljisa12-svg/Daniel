@@ -1,0 +1,37 @@
+# Plantas de destino (instalaciones de reciclaje) y cómo se apuntan en Q–T.
+#
+# Solo se registran DI cuya planta está «activa: true». Para habilitar otra planta:
+# completar sus columnas Q–T tal como se escriben en el archivo cronológico y poner
+# «activa: true». La planta se reconoce en el DI por CIF, NIMA, nombre, dominio del
+# correo o texto del sello (basta con uno; si dos datos apuntan a plantas distintas,
+# el registro queda bloqueado para revisión).
+#
+# Fuente de las columnas: registros existentes en PRUEBA.ods (filas 6 y 7).
+
+plantas:
+  - id: arecosur
+    activa: true
+    columnas: {Q: "ARECOSUR", R: "B-92198522", S: "2990000273", T: "G04/G05"}
+    reconocer:
+      nif: "B92198522"
+      nima: "2990000273"
+      nombres: ["Áridos Ecológicos del Sur", "ARECOSUR"]
+      dominio_correo: "arecosur.com"
+
+  # Pendientes de habilitar (la empresa empieza con una sola planta).
+  - id: limpieza_malaga
+    activa: false
+    columnas: {Q: "LIMPIEZA DE MALAGA", R: "A93746584", S: "2900001971", T: "G04/G05"}
+    reconocer:
+      nif: "A93746584"
+      nima: "2900001971"
+      nombres: ["Limpieza de Málaga", "LIMPIEZA DE MALAGA"]
+      dominio_correo: "limpiezademalaga.es"
+
+  - id: demoliciones_ft
+    activa: false
+    # Sin registros en el archivo cronológico: falta saber cómo se apunta en Q–T.
+    columnas: {Q: null, R: null, S: null, T: null}
+    reconocer:
+      nombres: ["Demoliciones FT"]
+      dominio_correo: "franciscoternero.es"

@@ -45,6 +45,13 @@ El archivo real resuelve dudas anteriores (la fila 4 agrupa las columnas):
 
 Por tanto: W = X = fecha de entrega (confirmado por los datos); L–O = productor.
 
+## Una sola planta para empezar (2026-12-29)
+
+La empresa empieza con **una planta: ARECOSUR** (Áridos Ecológicos del Sur). Está en
+`config/plantas.yaml` como activa; Limpieza de Málaga y Demoliciones FT están preparadas
+pero desactivadas. Un DI de una planta no activada se detiene con el aviso «planta aún no
+habilitada».
+
 ## Lo que aún falta confirmar
 
 | # | Pregunta |
@@ -53,4 +60,6 @@ Por tanto: W = X = fecha de entrega (confirmado por los datos); L–O = producto
 | B | El DI impreso tiene 21 cifras (299000046020260015615) y los del archivo «DI» + 22. ¿Cómo se apunta? |
 | C | Columna F: el archivo usa una descripción propia por código (200307 → VOLUMINOSO), no la del DI. ¿Se usa la ya registrada para ese código y, si el código es nuevo, la del DI? |
 | D | Columna T: «G04/G05» en las dos plantas. ¿Es igual para todas las plantas? |
+| F | DI 14696 (16/10/2026): en KG REALES pone «1,00» impreso y «-400» a mano. ¿Cuál es el peso real: 400 kg? ¿Es habitual corregir a mano? (El programa no lo decide: lo deja para revisar.) |
+| G | Demoliciones FT: cuando se habilite, ¿cómo se apunta en Q–T? |
 | E | Columna A, filas 2294–5349: hay notas sueltas de otros años. ¿Se pueden borrar? Al llegar a esa fila el programa se detiene para no sobrescribirlas. |

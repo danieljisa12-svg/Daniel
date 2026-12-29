@@ -15,7 +15,7 @@ from . import validators as v
 from .extraction import _find_hits, apply_rules, parse_typed
 from .formats import FieldDef, FormatDef
 from .models import ExtractedDocument, FieldValue, Source, Status
-from .template import (Frame, checkbox_score, choose_checkbox, crop, find_frame,
+from .template import (fix_code, ocr_short, Frame, checkbox_score, choose_checkbox, crop, find_frame,
                        ocr_lines, ocr_words, ocr_zone)
 from .text import norm, norm_keep
 
@@ -56,6 +56,9 @@ def _fix_address(text: str) -> tuple[str, bool]:
     return new, new != text
 
 
+_DATE_SPACED = re.compile(r"(\d ?\d?)\s*[-/.]\s*(\d ?\d?)\s*[-/.]\s*(\d ?\d ?\d ?\d|\d ?\d)(?!\d)")
+
+
 def _field_value(fd: FieldDef, zone_text: str, conf: float, page: int, catalogs: dict | None) -> FieldValue:
     raw_value = _strip_label(fd, zone_text.replace("\n", " "))
     raw_value = raw_value.strip().rstrip(" |'\"`´").strip()
@@ -74,7 +77,21 @@ def _field_value(fd: FieldDef, zone_text: str, conf: float, page: int, catalogs:
             if fixed:
                 notes.append("Corregido «Cf»→«C/» o «n*»→«nº» (lectura típica del OCR)")
     value, status, pnotes = parse_typed(fd, raw_value, catalogs)
+    if fd.type == "fecha" and value is None:
+        # Letra grande: el OCR a veces separa las cifras («1 6-1 0-2026»).
+        m = _DATE_SPACED.search(raw_value)
+        if m:
+            joined = "-".join(g.replace(" ", "") for g in m.groups())
+            v2, s2, n2 = parse_typed(fd, joined, catalogs)
+            if v2 is not None:
+                value, status, pnotes = v2, s2, list(n2) + [f"Cifras separadas por el OCR unidas: «{m.group(0)}»"]
     notes += [n for n in pnotes if n]
+    if fd.type == "peso" and value is not None:
+        nums = re.findall(r"\d[\d.,]*", raw_value)
+        if len(nums) > 1:
+            status = Status.CONTRADICTORIO
+            notes.append(f"La celda tiene más de un número ({' / '.join(nums)}): posible corrección a mano. "
+                         "Comprobar en el papel")
     if fd.type == "ler" and value is not None:
         codes = {f"{a} {b} {c}{d}" for a, b, c, d in _LER_ALL.findall(zone_text)}
         if len(codes) > 1:
@@ -104,24 +121,46 @@ def _ticket_and_stamp(img: np.ndarray, pattern: str, page: int) -> tuple[FieldVa
     else:
         stamp = FieldValue.missing("No se detecta sello bajo el formulario")
 
+    # El ticket es el número aislado situado DEBAJO de todo el texto del sello (los
+    # números del sello —teléfono, CP— quedan dentro o a la altura del sello).
+    stamp_bottom = max((a["y"] + a["h"] for a in alpha), default=-1.0)
     cands = []
     for w in words:
         t = w["text"].strip(".,;:")
         if not re.fullmatch(pattern, t):
             continue
+        if alpha and w["y"] + w["h"] / 2 <= stamp_bottom:
+            continue  # dentro del sello (CP, teléfono…)
         band = (w["y"] - w["h"] * 0.5, w["y"] + w["h"] * 1.5)
         if any(a is not w and band[0] <= a["y"] + a["h"] / 2 <= band[1] for a in alpha):
-            continue  # está en una línea del sello (CP, teléfono…)
-        cands.append((t, w["conf"]))
+            continue  # en una línea con texto
+        cands.append((t, w["conf"], w))
     if len(cands) == 1:
-        t, c = cands[0]
+        t, c, w = cands[0]
+        notes = ["Número aislado bajo el sello (báscula del vertedero)"]
         st = Status.OK if c >= MIN_CONF else Status.DUDOSO
-        ticket = FieldValue(t, t, c, Source.STAMP, page, status=st,
-                            notes=["Número aislado junto al sello (báscula del vertedero)"])
+        # Segunda lectura del recorte de la palabra (una línea, ×2): en las pruebas con
+        # documentos reales acierta también cuando la primera falla una cifra.
+        m = max(w["h"], 8)
+        y0, y1 = int(max(w["y"] - m, 0)), int(min(w["y"] + w["h"] + m, img.shape[0]))
+        x0, x1 = int(max(w["x"] - m, 0)), int(min(w["x"] + w["w"] + m, img.shape[1]))
+        t2, c2 = ocr_short(img[y0:y1, x0:x1], scale=2.0, tight=False, blur=False)
+        t2 = t2.replace(" ", "").strip(".,;:")
+        if t2 == t:
+            c = max(c, c2)
+            st = Status.OK if c >= MIN_CONF else Status.DUDOSO
+            notes.append("Confirmado con una segunda lectura")
+        elif re.fullmatch(pattern, t2 or ""):
+            st = Status.DUDOSO
+            notes.append(f"Dos lecturas distintas: {t2} (se propone) / {t}: comprobar en el papel")
+            t, c = t2, min(c, c2)
+        if st == Status.DUDOSO and len(notes) == 1:
+            notes.append(f"Confianza de lectura baja ({c:.0%})")
+        ticket = FieldValue(t, t, c, Source.STAMP, page, status=st, notes=notes)
     elif cands:
-        ticket = FieldValue(None, " / ".join(t for t, _ in cands), 0.0, Source.STAMP, page,
+        ticket = FieldValue(None, " / ".join(t for t, _, _ in cands), 0.0, Source.STAMP, page,
                             status=Status.CONTRADICTORIO,
-                            notes=[f"Varios números candidatos a ticket: {', '.join(t for t, _ in cands)}"])
+                            notes=[f"Varios números candidatos a ticket: {', '.join(t for t, _, _ in cands)}"])
     else:
         ticket = FieldValue.missing("No se encontró el número de báscula junto al sello")
     return stamp, ticket
@@ -143,8 +182,24 @@ def extract_with_template(gray: np.ndarray, fmt: FormatDef, catalogs: dict | Non
     doc.warnings.append(f"Plantilla aplicada (enderezado {frame.angle_deg:+.2f}°)")
 
     for key, z in tpl.get("zonas", {}).items():
-        text, conf = ocr_zone(crop(gray, frame, z["caja"], ref))
-        doc.fields[key] = _field_value(fmt.fields[key], text, conf, page, catalogs)
+        img = crop(gray, frame, z["caja"], ref)
+        text, conf = ocr_zone(img)
+        fv = _field_value(fmt.fields[key], text, conf, page, catalogs)
+        if fmt.fields[key].type == "operacion" and fv.status != Status.OK:
+            # Código corto (R5, D12…): segunda lectura limitada a R, D y cifras.
+            for cand, cconf in ((text, conf), ocr_short(img)):
+                code, fixed = fix_code(_strip_label(fmt.fields[key], cand))
+                if not fixed and cand == text:
+                    continue
+                fv2 = _field_value(fmt.fields[key], code, cconf, page, catalogs)
+                if fv2.value is not None and fv2.status == Status.OK:
+                    if fixed:
+                        fv2.notes.append(f"Leído «{cand.strip()}»: en un código de operación la «S» es un 5")
+                    if cand != text:
+                        fv2.notes.append("Segunda lectura ampliada del código")
+                    fv = fv2
+                    break
+        doc.fields[key] = fv
 
     # Casillas: se elige la marcada y se leen los campos de su bloque.
     for key, options in tpl.get("casillas", {}).items():

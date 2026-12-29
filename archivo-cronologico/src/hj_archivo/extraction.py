@@ -254,7 +254,7 @@ def apply_rules(doc: ExtractedDocument, fmt: FormatDef) -> None:
         r = rules.get(key)
         if r and r.get("si_ausente") == "pendiente":
             fv = doc.fields.get(key)
-            if fv is None or fv.value is None:
+            if fv is None or (fv.value is None and fv.status != Status.CONTRADICTORIO):
                 doc.fields[key] = FieldValue.missing(r.get("nota") or "Ausente en el documento: pendiente de revisión")
 
     acc = rules.get("aceptacion")

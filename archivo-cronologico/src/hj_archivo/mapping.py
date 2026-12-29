@@ -90,6 +90,8 @@ def build_row(doc: ExtractedDocument, cfg: MappingConfig, next_numero: int | Non
             fv = FieldValue(None, status=Status.OK, notes=["Opcional, a mano"])
         elif spec.get("regla"):
             fv = _from_doc(doc, spec["regla"])
+        elif "planta" in spec:
+            fv = _from_plant(doc, spec)
         elif "maestro" in spec or "equivalencia" in spec:
             fv = _from_master(doc, spec, masters)
         else:
@@ -101,6 +103,29 @@ def build_row(doc: ExtractedDocument, cfg: MappingConfig, next_numero: int | Non
             fv.flag(Status.DUDOSO, spec.get("nota") or "Columna con regla aún no confirmada")
         row[col.letter] = fv
     return row
+
+
+def _from_plant(doc: ExtractedDocument, spec: dict) -> FieldValue:
+    from .plants import match_plant
+
+    m = match_plant(doc)
+    if m.plant is None:
+        return FieldValue.missing("Planta de destino no reconocida (no está en config/plantas.yaml)")
+    if not m.plant.active:
+        return FieldValue(None, status=Status.CONTRADICTORIO,
+                          notes=[f"La planta «{m.plant.id}» aún no está habilitada (config/plantas.yaml)"])
+    val = m.plant.columns.get(spec["planta"])
+    if val in (None, ""):
+        return FieldValue.missing(f"Falta la columna {spec['planta']} de la planta «{m.plant.id}»")
+    strong = sum(e.startswith(("CIF", "NIMA")) for e in m.evidence)
+    fv = FieldValue(val, raw_text="; ".join(m.evidence), confidence=1.0 if strong else 0.8,
+                    source=Source.DATABASE, status=Status.OK,
+                    notes=[f"Planta «{m.plant.id}» reconocida por: {', '.join(m.evidence)}"])
+    if m.conflicts:
+        fv.flag(Status.CONTRADICTORIO, "Datos del DI que apuntan a plantas distintas: " + " | ".join(m.conflicts))
+    elif not strong and len(m.evidence) < 2:
+        fv.flag(Status.DUDOSO, "Planta reconocida con una sola prueba débil: comprobar")
+    return fv
 
 
 def _from_master(doc: ExtractedDocument, spec: dict, masters: dict) -> FieldValue:

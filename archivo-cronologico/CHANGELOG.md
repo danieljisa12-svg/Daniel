@@ -1,5 +1,17 @@
 # Registro de cambios
 
+## [0.4.0] – 2026-12-29 – Una planta habilitada y lectura más fiable
+
+### Añadido
+- `config/plantas.yaml`: plantas de destino con activación individual (solo ARECOSUR activa).
+- Reconocimiento de la planta por CIF, NIMA, nombre, correo o sello, con detección de contradicciones.
+- Segundas lecturas para el ticket de báscula y el código de tratamiento.
+- Pruebas con un PDF real de 3 DI.
+
+### Cambiado
+- El ticket es el número aislado bajo el sello (se descartan teléfono y CP del sello).
+- Fechas con cifras separadas por el OCR; pesos con corrección a mano → contradictorio.
+
 ## [0.3.0] – 2026-12-28 – Archivo cronológico real y escritura segura
 
 ### Añadido

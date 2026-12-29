@@ -30,7 +30,6 @@ def test_aceptacion_si_con_sello_del_vertedero(fmts, hj_text):
 
 
 MASTERS = {
-    "destinos": {"B12345674": {"Q": "PLANTA EJEMPLO", "R": "B-12345674", "S": "2800011111", "T": "G04/G05"}},
     "ler_descripciones": {"170107": {"MEZCLA DE HORMIGÓN": 3}},
 }
 
@@ -53,16 +52,43 @@ def test_fila_formato1(fmts, hj_text):
     assert row["B"].value is None and row["B"].status == Status.PENDIENTE
 
 
-def test_destino_desde_maestro_y_respaldo(fmts, hj_text):
+def test_planta_habilitada_y_no_habilitada(fmts, hj_text):
     doc = _doc(hj_text, fmts["hj_carta_porte"])
-    doc.fields["destino_nif"] = FieldValue("B12345674", "CIF: B12345674", 0.9, Source.OCR, status=Status.OK)
-    doc.fields["destino_nombre"] = FieldValue("Planta Ejemplo, S.L.", "x", 0.9, Source.OCR, status=Status.OK)
+    doc.fields["destino_nif"] = FieldValue("B92198522", "CIF: B92198522", 0.9, Source.OCR, status=Status.OK)
     row = build_row(doc, load_mapping(), masters=MASTERS)
-    assert [row[c].value for c in "QRST"] == ["PLANTA EJEMPLO", "B-12345674", "2800011111", "G04/G05"]
-    assert all(row[c].source == Source.DATABASE for c in "QRST")
-    row = build_row(doc, load_mapping(), masters={})               # sin maestro: dato del DI, dudoso
-    assert row["Q"].value == "PLANTA EJEMPLO, S.L." and row["Q"].status == Status.DUDOSO
-    assert row["T"].value is None
+    assert [row[c].value for c in "QRST"] == ["ARECOSUR", "B-92198522", "2990000273", "G04/G05"]
+    assert all(row[c].source == Source.DATABASE and row[c].status == Status.OK for c in "QRST")
+    # Planta conocida pero aún no habilitada: se bloquea con aviso claro.
+    doc.fields["destino_nif"] = FieldValue("A93746584", "CIF: A93746584", 0.9, Source.OCR, status=Status.OK)
+    row = build_row(doc, load_mapping(), masters=MASTERS)
+    assert row["Q"].value is None and row["Q"].status == Status.CONTRADICTORIO
+    assert "no está habilitada" in row["Q"].notes[-1]
+
+
+def test_planta_sin_cif_reconocida_por_nima_y_nombre(fmts, hj_text):
+    doc = _doc(hj_text, fmts["hj_carta_porte"])
+    doc.fields.pop("destino_nif", None)
+    doc.fields["destino_nima"] = FieldValue("2990000273", "NIMA: 2990000273", 0.7, Source.OCR, status=Status.DUDOSO)
+    doc.fields["destino_nombre"] = FieldValue("Áridos Ecológicos del Sur, S.L.", "x", 0.9, Source.OCR, status=Status.OK)
+    row = build_row(doc, load_mapping(), masters=MASTERS)
+    assert row["Q"].value == "ARECOSUR" and row["Q"].status == Status.OK
+
+
+def test_planta_datos_contradictorios(fmts, hj_text):
+    doc = _doc(hj_text, fmts["hj_carta_porte"])
+    doc.fields["destino_nif"] = FieldValue("A93746584", "x", 0.9, Source.OCR, status=Status.OK)
+    doc.fields["destino_nima"] = FieldValue("2990000273", "x", 0.9, Source.OCR, status=Status.OK)
+    doc.fields["destino_nombre"] = FieldValue("Áridos Ecológicos del Sur", "x", 0.9, Source.OCR, status=Status.OK)
+    row = build_row(doc, load_mapping(), masters=MASTERS)
+    assert row["Q"].status == Status.CONTRADICTORIO
+
+
+def test_planta_no_reconocida(fmts, hj_text):
+    doc = _doc(hj_text, fmts["hj_carta_porte"])
+    for k in [k for k in doc.fields if k.startswith("destino") or k == "sello_texto"]:
+        doc.fields.pop(k)
+    row = build_row(doc, load_mapping(), masters=MASTERS)
+    assert row["Q"].value is None and row["Q"].status == Status.PENDIENTE
 
 
 def test_mapeo_no_altera_documento(fmts, recy_text):
