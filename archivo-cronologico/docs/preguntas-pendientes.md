@@ -61,10 +61,15 @@ habilitada».
 | Columna F | Tal como viene en el DI | F = descripción del residuo leída del DI (en mayúsculas) |
 | Columna T | Siempre «G04/G05» | Valor fijo |
 
+## Respuestas del 2026-12-29 (2)
+
+| Tema | Respuesta | Cómo queda |
+|---|---|---|
+| «1,00» en KG REALES (a veces con un número a mano) | Son menos de 1 tonelada; la planta lo pone así | Regla `peso_menor_1t`: el peso queda vacío y en duda hasta que la empresa confirme el peso exacto. Nunca se escribe 1 kg ni se adivina lo manuscrito |
+| Notas sueltas de la columna A | Son observaciones antiguas: ignorarlas y borrarlas | `tools/borrar_notas_columna_a.py` las borra todas (con copia y diario del texto borrado); al registrar, una nota en A se sustituye por el número |
+
 ## Lo que aún falta confirmar
 
 | # | Pregunta |
 |---|---|
-| 1 | DI 14696 (16/10/2026): en KG REALES pone «1,00» impreso y «-400» a mano. ¿El peso real es 400 kg? (El programa no lo decide: lo deja para revisar.) |
-| 2 | Demoliciones FT: cuando se habilite, ¿cómo se apunta en Q–S? |
-| 3 | Notas sueltas de la columna A (filas 2294–5349): ¿se pueden borrar? Al llegar a esa fila el programa se detiene para no sobrescribirlas. |
+| 1 | Demoliciones FT y Limpieza de Málaga: cuándo se habilitan y cómo se apunta cada una en Q–S. |

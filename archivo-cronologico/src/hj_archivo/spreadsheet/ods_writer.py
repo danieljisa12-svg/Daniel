@@ -189,6 +189,95 @@ def _set_cell(cell, cv: CellValue) -> str | None:
     return warn
 
 
+# Las notas sueltas de la columna A (sin datos en B–Z) son observaciones antiguas de la
+# empresa: pidió ignorarlas y borrarlas (2026-12-29).
+ALLOW_STRAY_A = True
+
+
+def _clear_cell(cell) -> None:
+    for a in list(cell.attrib):
+        if a.startswith(O) or a == T + "formula":
+            del cell.attrib[a]
+    for ch in list(cell):
+        cell.remove(ch)
+
+
+def clear_stray_a_notes(path: str | Path, backup_dir: str | Path, journal: str | Path) -> WriteResult:
+    """Borra las notas sueltas de la columna A (filas sin datos en B–Z).
+
+    Conserva el formato de cada celda; copia de seguridad, verificación (solo cambian
+    esas celdas A) y diario con el texto borrado, como en cualquier escritura.
+    """
+    path, backup_dir, journal = Path(path), Path(backup_dir), Path(journal)
+    reason = lock_reason(path)
+    if reason:
+        raise FileLocked(reason)
+    sha_before = sha256_file(path)
+    sheet = next(s for s in read_ods(path) if s.name == schema.SHEET_NAME)
+    targets = [n for n in range(schema.FIRST_DATA_ROW, len(sheet.rows) + 1)
+               if sheet.rows[n - 1] and (sheet.rows[n - 1][0].value not in (None, "")
+                                         or sheet.rows[n - 1][0].value_type is not None)
+               and not any((c.value not in (None, "")) or c.formula for c in sheet.rows[n - 1][1:26])]
+    if not targets:
+        raise WriteError("No hay notas sueltas en la columna A")
+    with zipfile.ZipFile(path) as z:
+        infos = z.infolist()
+        payload = {i.filename: z.read(i.filename) for i in infos}
+    root = etree.fromstring(payload["content.xml"])
+    table = next(t for t in root.iter(T + "table") if t.get(T + "name") == schema.SHEET_NAME)
+    cleared = []
+    for n in targets:
+        row_el = _materialize(_rows_of(table), T + "number-rows-repeated", n - 1)
+        cell = _materialize(_row_cells(row_el), T + "number-columns-repeated", 0)
+        cleared.append({"celda": f"A{n}", "texto": "".join(cell.itertext())})
+        _clear_cell(cell)
+    payload["content.xml"] = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=".hj_tmp_", suffix=".ods", dir=path.parent)
+    os.close(fd)
+    tmp = Path(tmp_name)
+    try:
+        with zipfile.ZipFile(tmp, "w") as out:
+            for i in infos:
+                zi = zipfile.ZipInfo(i.filename, date_time=i.date_time)
+                zi.compress_type = i.compress_type
+                zi.external_attr = i.external_attr
+                out.writestr(zi, payload[i.filename])
+        # Verificación: idéntico salvo las celdas A borradas (mismo estilo, sin valor).
+        a, b = read_ods(path), read_ods(tmp)
+        tset = set(targets)
+        for sa, sb in zip(a, b):
+            for i in range(max(len(sa.rows), len(sb.rows))):
+                ra_ = sa.rows[i] if i < len(sa.rows) else []
+                rb_ = sb.rows[i] if i < len(sb.rows) else []
+                for j in range(max(len(ra_), len(rb_))):
+                    ca = _cell_sig(ra_[j]) if j < len(ra_) else (None,) * 5
+                    cb = _cell_sig(rb_[j]) if j < len(rb_) else (None,) * 5
+                    if sa.name == schema.SHEET_NAME and j == 0 and (i + 1) in tset:
+                        if cb[0] is not None or cb[2] != ca[2]:
+                            raise WriteError(f"Verificación: A{i + 1} no quedó vacía con su formato")
+                        continue
+                    if ca != cb and not (ca[0] is None and cb[0] is None and ca[1] is None and cb[1] is None):
+                        raise WriteError(f"Verificación: ha cambiado {sa.name}!{j + 1}/{i + 1}")
+        backup_dir.mkdir(parents=True, exist_ok=True)
+        backup = backup_dir / f"{path.stem}_{datetime.now():%Y%m%d_%H%M%S}_{sha_before[:8]}{path.suffix}"
+        shutil.copy2(path, backup)
+        if sha256_file(backup) != sha_before:
+            raise WriteError("La copia de seguridad no coincide con el original")
+        os.replace(tmp, path)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
+    sha_after = sha256_file(path)
+    bid = f"{datetime.now():%Y%m%d%H%M%S}-{uuid.uuid4().hex[:6]}"
+    journal.parent.mkdir(parents=True, exist_ok=True)
+    with open(journal, "a", encoding="utf-8") as f:
+        f.write(json.dumps({"lote": bid, "fecha": datetime.now().isoformat(timespec="seconds"),
+                            "accion": "borrar_notas_a", "archivo": str(path), "sha_antes": sha_before,
+                            "sha_despues": sha_after, "copia": str(backup), "notas_a_borradas": cleared},
+                           ensure_ascii=False) + "\n")
+    return WriteResult(bid, targets, sha_before, sha_after, str(backup))
+
+
 # ------------------------------------------------------------------ lectura de estado
 def existing_records(path: Path) -> tuple[int, set[str]]:
     """(siguiente fila libre según B–Z, DI ya registrados en D)."""
@@ -287,6 +376,7 @@ def append_rows(path: str | Path, rows: list[dict[str, CellValue]], backup_dir: 
         raise WriteError("Las cabeceras no coinciden: " + "; ".join(problems))
 
     warnings: list[str] = []
+    cleared: list[dict] = []
     target_rows = list(range(next_row, next_row + len(rows)))
     for n, data in zip(target_rows, rows):
         row_el = _materialize(_rows_of(table), T + "number-rows-repeated", n - 1)
@@ -295,7 +385,13 @@ def append_rows(path: str | Path, rows: list[dict[str, CellValue]], backup_dir: 
             cell = _materialize(cells, T + "number-columns-repeated", schema.column_index(letter))
             cells = _row_cells(row_el)
             if not _cell_is_empty(cell):
-                raise WriteError(f"La celda {letter}{n} no está vacía: no se sobrescribe")
+                if letter == "A" and ALLOW_STRAY_A:
+                    # Nota suelta de la empresa en A (sin registro en B–Z): la empresa
+                    # pidió ignorarlas y borrarlas. Se apunta en el diario lo que había.
+                    cleared.append({"celda": f"A{n}", "texto": "".join(cell.itertext())})
+                    _clear_cell(cell)
+                else:
+                    raise WriteError(f"La celda {letter}{n} no está vacía: no se sobrescribe")
             cv = data.get(letter)
             if cv is not None and cv.value not in (None, ""):
                 w = _set_cell(cell, cv)
@@ -334,7 +430,7 @@ def append_rows(path: str | Path, rows: list[dict[str, CellValue]], backup_dir: 
     entry = {"lote": batch_id, "fecha": datetime.now().isoformat(timespec="seconds"), "accion": "registrar",
              "archivo": str(path), "sha_antes": sha_before, "sha_despues": sha_after, "copia": str(backup),
              "filas": [{"fila": n, "di": r["D"].value, **s} for n, r, s in zip(target_rows, rows, sources)],
-             "avisos": warnings}
+             "avisos": warnings, "notas_a_borradas": cleared}
     journal.parent.mkdir(parents=True, exist_ok=True)
     with open(journal, "a", encoding="utf-8") as f:
         f.write(json.dumps(entry, ensure_ascii=False, default=str) + "\n")

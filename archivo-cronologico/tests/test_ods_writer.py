@@ -168,3 +168,31 @@ def test_numeracion_continua_desde_el_mayor(tmp_path):
     r[0] = ("40", "float")
     ods = build_ods(tmp_path / "n.ods", schema.EXPECTED_HEADERS, [r])
     assert w.next_numero(ods) == 41
+
+
+def _stray(note):
+    return [(note, "string")] + [(None, None)] * 25
+
+
+def test_borrar_notas_sueltas_columna_a(tmp_path):
+    rows = [_existing("DI1"), [(None, None)] * 26, _stray("TIENE 3"), _stray("AGO")]
+    ods = build_ods(tmp_path / "n.ods", schema.EXPECTED_HEADERS, rows)
+    bk, jr = _paths(tmp_path)
+    res = w.clear_stray_a_notes(ods, bk, jr)
+    assert res.rows == [8, 9]
+    sheet = read_ods(ods)[0]
+    assert sheet.rows[7][0].value is None and sheet.rows[8][0].value is None
+    assert sheet.rows[5][3].value == "DI1"                         # el registro sigue igual
+    assert "TIENE 3" in jr.read_text(encoding="utf-8")             # queda constancia
+    assert sha256_file(res.backup) == res.sha_before
+
+
+def test_registro_sobre_fila_con_nota_suelta(tmp_path):
+    rows = [_existing("DI1"), _stray("REVISAR")]
+    ods = build_ods(tmp_path / "n.ods", schema.EXPECTED_HEADERS, rows)
+    bk, jr = _paths(tmp_path)
+    res = append_rows(ods, [_new("DI2")], bk, jr)
+    assert res.rows == [7]
+    r7 = read_ods(ods)[0].rows[6]
+    assert r7[0].value == "2" and r7[3].value == "DI2"            # la nota se sustituye por el número
+    assert "REVISAR" in jr.read_text(encoding="utf-8")

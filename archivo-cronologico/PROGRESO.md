@@ -18,8 +18,7 @@ sesión.
 
 ## Bloqueos
 
-1. Pendiente: peso corregido a mano del DI 14696, notas sueltas de la columna A.
-2. Más DI de ARECOSUR con otros residuos y clientes para afianzar la lectura.
+1. Más DI de ARECOSUR con otros residuos y clientes para afianzar la lectura.
 
 ## Hecho en la sesión 1 (2026-11-25)
 
@@ -79,6 +78,11 @@ sesión.
 
 - A = correlativo asignado al escribir (`next_numero`); D tal como viene (21 o 22 cifras);
   F = descripción del DI; T = «G04/G05» fijo. 71 pruebas.
+
+## Sesión 3 (cont. 2)
+
+- «1,00» en KG REALES = menos de 1 t → peso vacío y en duda para confirmar.
+- Notas sueltas de A: borrado verificado (85 en PRUEBA.ods, B–Z idénticas). 74 pruebas.
 
 ## Próximos pasos
 

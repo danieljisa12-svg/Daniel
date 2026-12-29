@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## [0.4.2] – 2026-12-29 – Peso menor de 1 t y notas de la columna A
+
+### Añadido
+- Regla «menos de 1 tonelada»: «1,00» en KG REALES deja el peso en duda para confirmar.
+- Borrado verificado de las notas sueltas de la columna A (herramienta y al registrar).
+
 ## [0.4.1] – 2026-12-29 – Respuestas de la empresa
 
 ### Cambiado

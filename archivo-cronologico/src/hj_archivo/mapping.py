@@ -183,6 +183,8 @@ def blocking_issues(row: dict[str, FieldValue], required: tuple[str, ...] = REQU
     for letter, fv in row.items():
         if fv.status == Status.CONTRADICTORIO:
             issues.append(f"{letter}: contradictorio – {'; '.join(fv.notes[-1:])}")
+        elif fv.value in (None, "") and fv.status == Status.DUDOSO:
+            issues.append(f"{letter}: confirmar – {fv.notes[0] if fv.notes else 'dato en duda'}")
         elif letter in required and fv.value in (None, ""):
             issues.append(f"{letter}: falta el dato – {'; '.join(fv.notes[-1:])}")
         elif fv.status == Status.DUDOSO:

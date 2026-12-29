@@ -64,6 +64,10 @@ reglas:
     usar: kilos_reales
     nunca: [kilos_estimados]
     si_ausente: pendiente
+  # Regla de la empresa (2026-12-29): si la planta pone «1,00» es que son menos de 1
+  # tonelada (a veces lo corrige a mano). El peso se deja vacío y en duda para que la
+  # empresa confirme el peso exacto; nunca se escribe 1 kg ni se adivina lo manuscrito.
+  peso_menor_1t: {campo: kilos_reales, valor_kg: 1}
   numero_ticket: {si_ausente: pendiente, nota: "Número de báscula del vertedero junto al sello: no encontrado"}
   tratamiento: {si_ausente: pendiente}
   codigo_ler: {derivar_de: descripcion_residuo}

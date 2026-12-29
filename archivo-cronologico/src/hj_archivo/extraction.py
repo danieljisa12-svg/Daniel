@@ -220,6 +220,15 @@ def extract_fields(lines: list[Line], fmt: FormatDef, catalogs: dict | None = No
 # ------------------------------------------------------------------ reglas de negocio
 def apply_rules(doc: ExtractedDocument, fmt: FormatDef) -> None:
     rules = fmt.rules
+    small = rules.get("peso_menor_1t")
+    if small:
+        fv = doc.fields.get(small["campo"])
+        if fv is not None and isinstance(fv.value, v.Weight) and fv.value.kg == Decimal(str(small["valor_kg"])):
+            extra = [n for n in fv.notes if "más de un número" in n]
+            hand = " (hay una anotación a mano: " + (fv.raw_text or "").strip() + ")" if extra else ""
+            doc.fields[small["campo"]] = FieldValue(
+                None, fv.raw_text, 0.0, fv.source, fv.page, status=Status.DUDOSO,
+                notes=[f"La planta pone «1,00»: menos de 1 tonelada{hand}. Confirmar el peso exacto"])
     qty = rules.get("cantidad_recibida")
     if qty:
         src_key = qty["usar"]
@@ -228,6 +237,9 @@ def apply_rules(doc: ExtractedDocument, fmt: FormatDef) -> None:
             result = FieldValue(value=src.value, raw_text=src.raw_text, confidence=src.confidence,
                                 source=src.source, page=src.page, status=src.status,
                                 notes=list(src.notes) + [f"Tomado de '{src_key}' según la regla del formato"])
+        elif src.status in (Status.DUDOSO, Status.CONTRADICTORIO):
+            result = FieldValue(None, src.raw_text, 0.0, src.source, src.page, status=src.status,
+                                notes=list(src.notes) + [f"De '{src_key}' según la regla del formato"])
         else:
             result = FieldValue.missing(f"No se encontró '{src_key}'. No se usa {qty.get('nunca', [])} como sustituto.")
         for forbidden in qty.get("nunca", []):

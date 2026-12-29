@@ -25,3 +25,20 @@ def test_peso_con_correccion_a_mano():
     assert any("corrección a mano" in n for n in fv.notes)
     ok = _field_value(fd, "4.600,00", 0.96, 1, None)
     assert ok.status == Status.OK and ok.value.kg == 4600
+
+
+def test_menos_de_una_tonelada_queda_en_duda():
+    from hj_archivo.extraction import apply_rules
+    from hj_archivo.formats import load_formats
+    from hj_archivo.models import ExtractedDocument
+
+    fmt = next(f for f in load_formats() if f.id == "hj_carta_porte")
+    fd = fmt.fields["kilos_reales"]
+    for raw in ("1,00 -400", "1,00"):
+        doc = ExtractedDocument(format_id=fmt.id, format_score=1.0, pages=[1])
+        doc.fields["kilos_reales"] = _field_value(fd, raw, 0.9, 1, None)
+        apply_rules(doc, fmt)
+        for k in ("kilos_reales", "cantidad_recibida"):
+            fv = doc.fields[k]
+            assert fv.value is None and fv.status == Status.DUDOSO, (raw, k)
+            assert "menos de 1 tonelada" in fv.notes[0]
