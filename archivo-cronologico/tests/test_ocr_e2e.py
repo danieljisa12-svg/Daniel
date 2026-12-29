@@ -3,6 +3,7 @@
 Verifica la tubería real (orientación, inclinación, Tesseract, detección y reglas). No
 sustituye la validación con documentos reales (fase 2)."""
 import shutil
+from pathlib import Path
 from decimal import Decimal
 
 import pytest
@@ -14,7 +15,9 @@ from hj_archivo.formats import detect_format, load_formats
 from hj_archivo.reader import read_document
 
 pytestmark = pytest.mark.skipif(shutil.which("tesseract") is None, reason="Tesseract no instalado")
-FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+FONTS = ["/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", r"C:\Windows\Fonts\arial.ttf",
+         "/System/Library/Fonts/Supplemental/Arial.ttf"]
+FONT = next((f for f in FONTS if Path(f).exists()), None)
 
 
 def render(text, path, rotate=0, skew=0.0):
