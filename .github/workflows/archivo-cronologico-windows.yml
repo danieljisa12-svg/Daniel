@@ -1,0 +1,87 @@
+# Construye y prueba en Windows el instalador del Archivo Cronológico (Hermanos Jiménez).
+# Pasos: pruebas en Windows → programa (PyInstaller) → autoprueba del programa empaquetado
+# → instalador (Inno Setup) → se publica como versión de prueba «archivo-cronologico-prueba».
+# No incluye documentos ni datos de clientes (están fuera de Git).
+name: Archivo Cronológico – instalador Windows
+
+on:
+  push:
+    branches: [claude/hermanos-jimenez-automation-zik5ad]
+    paths:
+      - "archivo-cronologico/**"
+      - ".github/workflows/archivo-cronologico-windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: archivo-cronologico-windows
+  cancel-in-progress: true
+
+jobs:
+  instalador:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: archivo-cronologico
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: archivo-cronologico/requirements.txt
+
+      - name: Tesseract (lector de texto)
+        run: |
+          choco install tesseract -y --no-progress
+          $t = "C:\Program Files\Tesseract-OCR"
+          $langs = @{ "spa"="6f2e04d02774a18f01bed44b1111f2cd7f3ba7ac9dc4373cd3f898a40ea6b464"; "eng"="7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"; "osd"="9cf5d576fcc47564f11265841e5ca839001e7e6f38ff7f7aacf46d15a96b00ff" }
+          foreach ($l in $langs.Keys) {
+            $f = "$t\tessdata\$l.traineddata"
+            Invoke-WebRequest "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/$l.traineddata" -OutFile $f
+            if ((Get-FileHash $f -Algorithm SHA256).Hash.ToLower() -ne $langs[$l]) { throw "huella $l" }
+          }
+          Add-Content $env:GITHUB_PATH $t
+          & "$t\tesseract.exe" --version
+          & "$t\tesseract.exe" --list-langs
+
+      - name: Dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Pruebas en Windows
+        env:
+          QT_QPA_PLATFORM: offscreen
+          PYTHONIOENCODING: utf-8
+        run: python -m pytest -q -W ignore -p no:cacheprovider
+
+      - name: Inno Setup
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue) -and -not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y --no-progress
+          }
+
+      - name: Programa, autoprueba e instalador
+        run: powershell -ExecutionPolicy Bypass -File packaging\construir.ps1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instalador
+          path: archivo-cronologico/dist/Instalar_ArchivoCronologico_*.exe
+          retention-days: 30
+
+      - name: Publicar versión de prueba
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $exe = Get-ChildItem dist\Instalar_ArchivoCronologico_*.exe | Select-Object -First 1
+          $hash = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLower()
+          $notes = "Instalador de prueba del Archivo Cronológico (Hermanos Jiménez).`n`nCompilado y probado en Windows a partir de ${{ github.sha }}.`n`nSHA-256: $hash"
+          gh release delete archivo-cronologico-prueba --yes --cleanup-tag 2>$null
+          gh release create archivo-cronologico-prueba $exe.FullName --prerelease --target ${{ github.sha }} --title "Archivo Cronológico – instalador de prueba" --notes $notes

@@ -11,9 +11,10 @@ from typing import Any
 
 import yaml
 
+from .runtime import config_dir
 from .text import fuzzy_contains, norm
 
-CONFIG_DIR = Path(__file__).resolve().parents[2] / "config"
+CONFIG_DIR = config_dir()
 VALID_TYPES = {"di", "fecha", "texto", "nif", "nima", "ler", "peso", "operacion", "ticket", "casilla", "sello"}
 
 

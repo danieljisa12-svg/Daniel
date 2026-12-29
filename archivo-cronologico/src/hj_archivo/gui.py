@@ -657,12 +657,48 @@ def _text_dialog(parent, title, text):
 
 
 def main(argv=None) -> int:
-    app = QApplication.instance() or QApplication(argv or sys.argv)
+    import logging
+
+    from PySide6.QtCore import QLockFile
+
+    from . import runtime
+
+    argv = list(sys.argv if argv is None else argv)
+    if "--autoprueba" in argv:
+        from .selftest import run
+
+        return run()
+    app = QApplication.instance() or QApplication(argv)
+    app.setApplicationName("Archivo Cronológico")
     app.setStyleSheet(STYLE)
     try:
         s = load_settings()
         problems, _ = check_installation(s, create=True)
+        log_path = runtime.setup_logging(s.carpeta_datos)
+        log = logging.getLogger("hj_archivo")
+
+        def hook(et, ev, tb):
+            log.error("Error no controlado", exc_info=(et, ev, tb))
+            QMessageBox.critical(None, "Error", f"{ev}\n\nSe ha guardado el detalle en:\n{log_path}")
+        sys.excepthook = hook
+        lock = QLockFile(str(s.carpeta_datos / "programa.lock"))
+        lock.setStaleLockTime(0)
+        if not lock.tryLock(100):
+            QMessageBox.information(None, "Archivo Cronológico", "El programa ya está abierto.")
+            return 0
+        exe = runtime.configure_tesseract()
+        if exe is None:
+            problems.append("No se encuentra el lector de texto (Tesseract): reinstale el programa")
+        elif "spa" not in runtime.tesseract_languages():
+            problems.append("Falta el idioma español del lector de texto: reinstale el programa")
+        try:
+            note = runtime.ensure_masters(s)
+            if note:
+                log.info(note)
+        except Exception as e:  # noqa: BLE001 – los maestros son una ayuda, no imprescindibles
+            log.warning("No se pudieron leer los datos de referencia: %s", e)
         svc = Service(s)
+        log.info("Inicio v%s (modo %s)", __version__, "REAL" if s.escritura_real_activada else "prueba")
     except Exception as e:  # noqa: BLE001
         QMessageBox.critical(None, "Archivo Cronológico", f"No se puede iniciar:\n\n{e}\n\n{traceback.format_exc()}")
         return 1
@@ -670,7 +706,9 @@ def main(argv=None) -> int:
     w.show()
     if problems:
         QMessageBox.warning(w, "Revise la instalación", "\n".join(f"• {p}" for p in problems))
-    return app.exec()
+    code = app.exec()
+    lock.unlock()
+    return code
 
 
 if __name__ == "__main__":
