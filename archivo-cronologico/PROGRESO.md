@@ -12,7 +12,7 @@ sesión.
 | 3. Base de datos y validaciones | Parcial | Validaciones hechas; maestros importados del .ods (YAML). Falta SQLite. |
 | 4. Escritura segura | **Hecha (en copias)** | `ods_writer.py`: bloqueo, copia, verificación, diario, reversión. Probada sobre copia de PRUEBA.ods. Falta prueba supervisada para activar el archivo real. |
 | 5. Interfaz | Pendiente | |
-| 6. Monitorización de escaneos | Pendiente | |
+| 6. Monitorización de escaneos | Preparada | Ajustes de instalación (C:\ESCANER, HNOS2026 en el escritorio) y archivado verificado de originales. Falta el vigilante de la carpeta. |
 | 7. Pruebas completas | Parcial | 82 pruebas: duplicados, bloqueo, interrupción, reversión, documento real. |
 | 8. Instalador y documentación | Pendiente | |
 
