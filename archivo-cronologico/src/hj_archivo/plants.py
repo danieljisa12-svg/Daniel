@@ -80,6 +80,9 @@ def match_plant(doc: ExtractedDocument, plants: tuple[Plant, ...] | None = None)
     nif = nif_key(_val(doc, "destino_nif"))
     nima = re.sub(r"\D", "", _val(doc, "destino_nima") or "")
     name = _val(doc, "destino_nombre") or _val(doc, "destino_marcado") or ""
+    # Texto completo de la casilla marcada: el nombre se ve aunque la etiqueta
+    # «Razón social» salga mal leída.
+    box = (doc.fields.get("destino_marcado").raw_text or "") if doc.fields.get("destino_marcado") else ""
     email = re.sub(r"\s", "", (_val(doc, "destino_email") or "").lower())
     stamp = _val(doc, "sello_texto") or ""
     for p in plants:
@@ -90,6 +93,8 @@ def match_plant(doc: ExtractedDocument, plants: tuple[Plant, ...] | None = None)
             ev.append(f"NIMA {nima}")
         if name and p.names and _name_hit(name, p.names):
             ev.append(f"nombre «{name}»")
+        elif box and p.names and any(norm(n) in norm(box) for n in p.names):
+            ev.append("nombre en la casilla marcada")
         if email and p.domain and email.endswith(p.domain):
             ev.append(f"correo {email}")
         if stamp and p.names and any(norm(n) in norm(stamp) for n in p.names):

@@ -49,7 +49,16 @@ def _check(doc, exp, masters) -> list[str]:
         got = doc.fields[k].status.value if k in doc.fields else None
         if got != want:
             errors.append(f"estado de {k}: esperado {want!r}, obtenido {got!r}")
+    for k, truth in exp.get("debe_marcarse", {}).items():
+        fv = doc.fields.get(k)
+        got = _as_str(fv.value) if fv else None
+        if got != truth and fv is not None and fv.status.value == "ok":
+            errors.append(f"{k}: leído {got!r} (real {truth!r}) SIN marcar para revisión")
     row = build_row(doc, load_mapping(), masters=masters)
+    for col, truth in exp.get("columnas_marcar", {}).items():
+        fv = row[col]
+        if _as_str(fv.value) != truth and fv.status.value == "ok":
+            errors.append(f"columna {col}: {fv.value!r} (real {truth!r}) SIN marcar para revisión")
     for col, want in exp.get("columnas", {}).items():
         if not masters and col == "F":
             continue  # la descripción F sale del maestro importado (tools/importar_maestros.py)

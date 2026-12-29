@@ -8,12 +8,12 @@ sesión.
 | Fase | Estado | Notas |
 |---|---|---|
 | 1. Análisis y reglas | **Completada** | Formato 1 y PRUEBA.ods analizados. RECYTRACK desactivado (la empresa no lo usa). |
-| 2. Reconocimiento documental | **Avanzada** | Formato 1 por zonas (casillas, sello, ticket, QR) validado con 4 DI reales (2 PDF). Separación de documentos por página. Falta: más muestras de otras plantas y residuos, IA opcional. |
+| 2. Reconocimiento documental | **Avanzada** | Formato 1 por zonas (casillas, sello, ticket, QR) validado con 9 DI reales (3 PDF). Separación de documentos por página. Falta: más muestras de otras plantas y residuos, IA opcional. |
 | 3. Base de datos y validaciones | Parcial | Validaciones hechas; maestros importados del .ods (YAML). Falta SQLite. |
 | 4. Escritura segura | **Hecha (en copias)** | `ods_writer.py`: bloqueo, copia, verificación, diario, reversión. Probada sobre copia de PRUEBA.ods. Falta prueba supervisada para activar el archivo real. |
 | 5. Interfaz | Pendiente | |
 | 6. Monitorización de escaneos | Pendiente | |
-| 7. Pruebas completas | Parcial | 69 pruebas: duplicados, bloqueo, interrupción, reversión, documento real. |
+| 7. Pruebas completas | Parcial | 75 pruebas: duplicados, bloqueo, interrupción, reversión, documento real. |
 | 8. Instalador y documentación | Pendiente | |
 
 ## Bloqueos
@@ -83,6 +83,11 @@ sesión.
 
 - «1,00» en KG REALES = menos de 1 t → peso vacío y en duda para confirmar.
 - Notas sueltas de A: borrado verificado (85 en PRUEBA.ods, B–Z idénticas). 74 pruebas.
+
+## Sesión 3 (cont. 3) – DI_A15444.pdf
+
+- 5 DI más (4 ARECOSUR, 1 Reciclados Roster). Marco ajustado por líneas de tabla;
+  consenso de lecturas en tratamiento, pesos y fechas. 75 pruebas, 9 DI reales.
 
 ## Próximos pasos
 

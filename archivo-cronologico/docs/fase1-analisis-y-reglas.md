@@ -189,3 +189,21 @@ abre la copia y lee la fila con los mismos tipos y formatos que las existentes.
     (`config/plantas.yaml`); basta uno, y si dos apuntan a plantas distintas se bloquea.
 - Resultado: los 4 DI reales disponibles se leen correctamente campo a campo (pruebas
   `test_documentos_reales`); lo dudoso queda marcado, no inventado.
+
+## 11. Tercera tanda (DI_A15444.pdf, 5 DI)
+
+- 4 DI a ARECOSUR y 1 a **RECICLADOS ROSTER** (cuarta casilla, rellenada a mano en el
+  programa de DI). Roster queda en `config/plantas.yaml` como conocida pero no habilitada.
+- **Marco del formulario**: en 2 páginas se perdía un trozo del borde izquierdo y el marco
+  salía un 10 % más corto (todas las zonas desplazadas). Ahora se ajusta con la «huella» de
+  las 29 líneas horizontales de la tabla (`lineas_referencia`), estable a ±3 px en todos
+  los documentos. Las páginas que ya iban bien no cambian.
+- **Varias lecturas por celda** (tratamiento, pesos, fechas): si al menos dos coinciden el
+  dato queda confirmado; si discrepan, queda en duda con todas las lecturas a la vista.
+- La planta también se reconoce por el nombre dentro de la casilla marcada (cuando la
+  etiqueta «Razón social» se lee mal).
+- Textos: «$.L.» → «S.L.»; signos sueltos al inicio fuera; palabras como «LIMP10» (0 por O)
+  quedan en duda.
+- Resultado: 9 DI reales; los datos que el OCR aún no lee bien (un CIF con una cifra de
+  más, un peso estimado) quedan **marcados**, nunca dados por buenos.
+- Tiempo: ≈ 16 s por DI (4 núcleos).

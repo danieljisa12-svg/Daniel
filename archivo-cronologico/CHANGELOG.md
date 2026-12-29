@@ -1,5 +1,17 @@
 # Registro de cambios
 
+## [0.5.0] – 2026-12-29 – Marco por líneas de tabla y lecturas por consenso
+
+### Añadido
+- Ajuste del marco con la huella de líneas horizontales del formulario.
+- Consenso de varias lecturas para tratamiento, pesos y fechas.
+- Reciclados Roster como planta conocida (no habilitada).
+- Pruebas: «debe_marcarse» exige que lo mal leído quede marcado para revisión.
+
+### Cambiado
+- Tratamiento (U) es obligatorio para registrar.
+- Limpieza de textos («$.L.», signos iniciales) y aviso de confusiones O/0, I/1.
+
 ## [0.4.2] – 2026-12-29 – Peso menor de 1 t y notas de la columna A
 
 ### Añadido

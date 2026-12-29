@@ -90,6 +90,12 @@ ejemplos_referencia:
 # así que sirven para cualquier resolución de escaneo.
 plantilla:
   marco_referencia: [63, 327, 1472, 2016]     # izquierda, arriba, derecha, abajo
+  # Alturas (px de referencia) de las 29 líneas horizontales de tabla del formulario,
+  # medidas en documentos reales. Sirven para ajustar el marco cuando el escaneo
+  # pierde un trozo del borde izquierdo.
+  lineas_referencia: [329, 383, 438, 502, 541, 597, 652, 715, 755, 952, 1005, 1055, 1099, 1142,
+                      1186, 1230, 1274, 1317, 1361, 1405, 1448, 1492, 1536, 1574, 1637, 1881,
+                      1920, 1967, 2014]
   zonas:
     fecha_traslado:   {caja: [1140, 158, 1472, 202]}
     di:               {caja: [890, 262, 1245, 306]}

@@ -72,4 +72,4 @@ habilitada».
 
 | # | Pregunta |
 |---|---|
-| 1 | Demoliciones FT y Limpieza de Málaga: cuándo se habilitan y cómo se apunta cada una en Q–S. |
+| 1 | Demoliciones FT, Limpieza de Málaga y Reciclados Roster: cuándo se habilitan y cómo se apunta cada una en Q–S. |

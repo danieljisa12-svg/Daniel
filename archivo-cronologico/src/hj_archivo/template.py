@@ -137,6 +137,58 @@ def find_frame(gray: np.ndarray, min_border_px: float = 0.25) -> tuple[np.ndarra
     return gray, Frame(lx, rx, top, bottom, angle)
 
 
+def _horizontal_lines(bw: np.ndarray, lx: float, rx: float, min_fill: float = 0.25) -> list[float]:
+    """Alturas de las líneas horizontales de tabla dentro del marco (de lado a lado
+    de al menos ``min_fill`` del ancho, sumando los trozos de una misma fila)."""
+    width = rx - lx
+    hor = cv2.morphologyEx(bw, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (max(20, int(width * 0.08)), 1)))
+    hor = cv2.morphologyEx(hor, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_RECT, (25, 3)))
+    rows = (hor[:, int(max(lx, 0)):int(rx)] > 0).mean(axis=1)
+    groups: list[list[int]] = []
+    for y in np.where(rows > min_fill)[0]:
+        if groups and y - groups[-1][-1] <= 4:
+            groups[-1].append(int(y))
+        else:
+            groups.append([int(y)])
+    return [float(np.mean(g)) for g in groups]
+
+
+def fit_lines(gray: np.ndarray, frame: Frame, ref: Frame, ref_lines: list[float],
+              min_match: float = 0.6) -> Frame:
+    """Ajusta la altura del marco haciendo coincidir las líneas de tabla del escaneo con
+    las de la plantilla (``ref_lines``, en píxeles de referencia).
+
+    Corrige marcos con el borde superior o inferior mal detectado (trozos del borde
+    izquierdo perdidos en el escaneo). Si no hay coincidencia suficiente se deja el
+    marco como estaba.
+    """
+    bw = binarize(gray)
+    ys = _horizontal_lines(bw, frame.left, frame.right)
+    if not ys or not ref_lines:
+        return frame
+    s0 = (frame.right - frame.left) / (ref.right - ref.left)
+    tol = 6.0 * s0
+    best = (0, 0.0, frame.top, s0)
+    for s in np.arange(s0 * 0.97, s0 * 1.03, s0 * 0.002):
+        for y in ys:
+            for r in ref_lines:
+                top = y - (r - ref.top) * s
+                hits = 0
+                err = 0.0
+                for rr in ref_lines:
+                    yy = top + (rr - ref.top) * s
+                    d = min(abs(yy - q) for q in ys)
+                    if d <= tol:
+                        hits += 1
+                        err += d
+                if (hits, -err) > (best[0], -best[1]):
+                    best = (hits, err, top, s)
+    hits, _, top, s = best
+    if hits < min_match * len(ref_lines):
+        return frame
+    return Frame(frame.left, frame.right, float(top), float(top + (ref.bottom - ref.top) * s), frame.angle_deg)
+
+
 # ------------------------------------------------------------------ lectura de zonas
 def crop(gray: np.ndarray, frame: Frame, box, ref: Frame | None = None) -> np.ndarray:
     x0, y0, x1, y1 = frame.map_ref(box, ref) if ref else frame.to_px(box)

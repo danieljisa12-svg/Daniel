@@ -36,3 +36,13 @@ plantas:
     reconocer:
       nombres: ["Demoliciones FT"]
       dominio_correo: "franciscoternero.es"
+
+  - id: reciclados_roster
+    activa: false
+    # Visto en un DI (casilla libre). Datos de su sello: CIF B93331320, NIMA 2900006308.
+    # Falta saber cómo se apunta en Q–S.
+    columnas: {Q: null, R: null, S: null}
+    reconocer:
+      nif: "B93331320"
+      nima: "2900006308"
+      nombres: ["Reciclados Roster", "RECICLADOS ROSTER"]
