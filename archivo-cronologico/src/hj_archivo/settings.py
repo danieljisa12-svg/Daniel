@@ -148,9 +148,8 @@ def check_installation(s: Settings, create: bool = False) -> tuple[list[str], li
         problems.append(f"No existe la carpeta del escáner: {s.carpeta_escaner}")
     if s.archivo_cronologico:
         info.append(f"Archivo cronológico: {s.archivo_cronologico}")
-        if s.archivo_cronologico.suffix.lower() == ".xlsx":
-            problems.append("El archivo cronológico es .xlsx: la escritura segura en Excel aún no está "
-                            "terminada (sí en .ods)")
+        if s.archivo_cronologico.suffix.lower() not in (".ods", ".xlsx"):
+            problems.append(f"Formato no admitido: {s.archivo_cronologico.suffix} (solo .ods o .xlsx)")
     for label, d in (("procesados", s.carpeta_procesados), ("datos", s.carpeta_datos)):
         if not d.exists() and create:
             d.mkdir(parents=True, exist_ok=True)

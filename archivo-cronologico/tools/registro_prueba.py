@@ -20,7 +20,7 @@ from hj_archivo.mapping import blocking_issues, build_row, load_mapping, row_to_
 from hj_archivo.masters import load_masters  # noqa: E402
 from hj_archivo.pipeline import process_file  # noqa: E402
 from hj_archivo.reader import sha256_file  # noqa: E402
-from hj_archivo.spreadsheet.ods_writer import append_rows  # noqa: E402
+from hj_archivo.spreadsheet.writer import append_rows  # noqa: E402
 
 MARK = {"ok": " ", "dudoso": "?", "pendiente": "·", "contradictorio": "!"}
 

@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from hj_archivo.spreadsheet.ods_writer import clear_stray_a_notes  # noqa: E402
+from hj_archivo.spreadsheet.writer import clear_stray_a_notes  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("archivo", type=Path)
